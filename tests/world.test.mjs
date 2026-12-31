@@ -75,6 +75,16 @@ test("expanded road network includes motorway, scenic bends and a roundabout", (
   assert.ok(connectorRoads.filter(road => road.kind === "roundabout").length >= 8);
 });
 
+test("motorway ramps connect the high-speed route to the city grid", () => {
+  const ramps = connectorRoads.filter(road => road.kind === "ramp");
+  assert.ok(ramps.length >= 3);
+  const keys = new Set(junctions.map(node => `${node.x}:${node.y}`));
+  for (const ramp of ramps) {
+    assert.ok(keys.has(`${ramp.a.x}:${ramp.a.y}`));
+    assert.ok(keys.has(`${ramp.b.x}:${ramp.b.y}`));
+  }
+});
+
 test("map expansion preserves realistic road widths", () => {
   assert.equal(verticalRoads[0].width, 118);
   assert.equal(horizontalRoads[0].width, 118);
