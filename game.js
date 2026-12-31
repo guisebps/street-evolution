@@ -1,4 +1,4 @@
-import {WORLD,districtAt,verticalRoads,horizontalRoads,connectorRoads,buildings,parks,circleIntersectsRect,isWithinWorld} from "./world.js";
+import {WORLD,districts,districtAt,verticalRoads,horizontalRoads,connectorRoads,buildings,parks,circleIntersectsRect,isWithinWorld} from "./world.js";
 import {createTraffic,updateTraffic} from "./traffic.js";
 import {updateVehicleMotion,speedKmh} from "./driving.js";
 import {drawVehicleMesh} from "./vehicle3d.js";
@@ -6,9 +6,11 @@ import {drawVehicleMesh} from "./vehicle3d.js";
 const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d"),mini=$("miniMap"),mctx=mini.getContext("2d"),full=$("fullMap"),fctx=full.getContext("2d");
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:2020,y:1860},cameraZoom=1,cameraHeading=Math.PI/2;
+const MAP_SCALE_X=WORLD.width/9600,MAP_SCALE_Y=WORLD.height/8000;
+const scalePoint=([x,y])=>[x*MAP_SCALE_X,y*MAP_SCALE_Y];
+let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:2020*MAP_SCALE_X,y:1860*MAP_SCALE_Y},cameraZoom=1,cameraHeading=Math.PI/2;
 const input={left:false,right:false,accelerate:false,brake:false,drift:false};
-const player={x:2020,y:1860,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
+const player={x:2020*MAP_SCALE_X,y:1860*MAP_SCALE_Y,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
 const traffic=createTraffic(32);
 let race=null,mode="free",barriers=[],toastTimer=0,steeringInput=0;
 function resize(){
@@ -138,9 +140,23 @@ function drawVehicle(c,x,y,angle,color,playerCar=false,steering=0,damage=0){
 function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true){
  worldTransform(c,offsetX,offsetY,scale);
  c.fillStyle="#2d4638";c.fillRect(0,0,WORLD.width,WORLD.height);
- const zoneColors=["#34484b","#3d4942","#2e493b","#49443b","#34494b","#35433d","#4a5148","#3a5142","#39483d","#4b463d"];
- const zones=[{x:0,y:0,w:1180,h:980},{x:1900,y:0,w:1700,h:1000},{x:0,y:1600,w:1550,h:1200},{x:2150,y:1450,w:1450,h:1350},{x:1150,y:1000,w:1050,h:650},{x:2800,y:1000,w:800,h:450},{x:3600,y:0,w:1200,h:1550},{x:3600,y:1550,w:1200,h:1250},{x:1550,y:2800,w:2050,h:1200},{x:3600,y:2800,w:1200,h:1200}];
- zones.forEach((z,i)=>{c.fillStyle=zoneColors[i];c.fillRect(z.x,z.y,z.w,z.h)});
+ districts.forEach(d=>{c.fillStyle=d.color;c.fillRect(d.x,d.y,d.w,d.h)});
+ // Topographic contour rings and scattered pine silhouettes distinguish the mountain district.
+ const mountain=districts.find(d=>d.id==="hills");
+ if(mountain){
+  c.save();c.beginPath();c.rect(mountain.x,mountain.y,mountain.w,mountain.h);c.clip();
+  for(let i=0;i<9;i++){
+   const cx=mountain.x+mountain.w*(.18+(i%3)*.31),cy=mountain.y+mountain.h*(.16+Math.floor(i/3)*.31);
+   c.beginPath();c.ellipse(cx,cy,mountain.w*(.12+(i%2)*.035),mountain.h*(.075+(i%3)*.018),-.22+i*.07,0,Math.PI*2);
+   c.strokeStyle=i%2?"#a4ad7a44":"#c4c08a38";c.lineWidth=7;c.stroke();
+  }
+  for(let i=0;i<190;i++){
+   const x=mountain.x+((i*197+73)%Math.floor(mountain.w)),y=mountain.y+((i*313+41)%Math.floor(mountain.h));
+   if(connectorRoads.some(r=>{const dx=r.b.x-r.a.x,dy=r.b.y-r.a.y,t=clamp(((x-r.a.x)*dx+(y-r.a.y)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-r.a.x-t*dx,y-r.a.y-t*dy)<r.width*.8;}))continue;
+   c.fillStyle=i%3?"#203e30":"#52704a";c.beginPath();c.moveTo(x,y-48);c.lineTo(x-25,y+18);c.lineTo(x+25,y+18);c.closePath();c.fill();
+  }
+  c.restore();
+ }
  // Road surfaces, sidewalks, lane markings and junction crosswalks.
  for(const r of verticalRoads){
   c.fillStyle="#a49e8c";c.fillRect(r.x-r.width/2-9,0,r.width+18,WORLD.height);
@@ -199,9 +215,10 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
  }
  // Labels and district landmarks.
  c.font="900 40px system-ui";c.fillStyle="#ffffff55";
- c.fillText("CENTRO ANTIGO",80,115);c.fillText("ZONA COMERCIAL",2180,115);
- c.fillText("BAIRRO RESIDENCIAL",100,2700);c.fillText("ZONA INDUSTRIAL",2500,2700);
- c.fillText("AVENIDAS CENTRAIS",1280,1220);
+ c.fillText("CENTRO ANTIGO",80*MAP_SCALE_X,115*MAP_SCALE_Y);c.fillText("ZONA COMERCIAL",2180*MAP_SCALE_X,115*MAP_SCALE_Y);
+ c.fillText("BAIRRO RESIDENCIAL",100*MAP_SCALE_X,2700*MAP_SCALE_Y);c.fillText("ZONA INDUSTRIAL",2500*MAP_SCALE_X,2700*MAP_SCALE_Y);
+ c.fillText("SERRA DA EVOLUÇÃO",3740*MAP_SCALE_X,1770*MAP_SCALE_Y);
+ c.fillText("AVENIDAS CENTRAIS",1280*MAP_SCALE_X,1220*MAP_SCALE_Y);
  // Temporary event road closures only during boss events.
  for(const b of barriers){c.fillStyle="#d7d0bc";c.fillRect(b.x,b.y,b.w,b.h);c.strokeStyle="#d34e42";c.lineWidth=7;c.setLineDash([13,9]);c.strokeRect(b.x,b.y,b.w,b.h);c.setLineDash([]);}
  if(race){
@@ -234,7 +251,7 @@ function projectedQuad(points,fill,stroke=null,lineWidth=1){
 }
 function roadStrip(a,b,roadWidth,kind){
  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<1)return;
- const nx=-dy/len,ny=dx/len,steps=Math.max(1,Math.ceil(len/105));
+ const nx=-dy/len,ny=dx/len,steps=Math.max(1,Math.ceil(len/180));
  for(let i=steps-1;i>=0;i--){
   const t0=i/steps,t1=(i+1)/steps;
   const ax=a.x+dx*t0,ay=a.y+dy*t0,bx=a.x+dx*t1,by=a.y+dy*t1;
@@ -393,9 +410,9 @@ function bindUI(){
 }
 function startRace(boss){
  mode=boss?"boss":"race";
- const points=boss?[[2020,780],[3280,780],[4500,1860],[5880,3020],[3280,4220],[2020,3020]]:[[2020,1860],[3280,1860],[4500,3020],[3280,4220],[2020,4220],[840,3020]];
+ const points=(boss?[[2020,780],[3280,780],[4500,1860],[5880,3020],[3280,4220],[2020,3020]]:[[2020,1860],[3280,1860],[4500,3020],[3280,4220],[2020,4220],[840,3020]]).map(scalePoint);
  race={boss,points,index:0};
- barriers=boss?[{x:1940,y:760,w:160,h:40},{x:4420,y:1840,w:160,h:40},{x:3260,y:4100,w:40,h:160},{x:840,y:2900,w:40,h:160}]:[];
+ barriers=boss?[{x:1940,y:760,w:160,h:40},{x:4420,y:1840,w:160,h:40},{x:3260,y:4100,w:40,h:160},{x:840,y:2900,w:40,h:160}].map(b=>({x:b.x*MAP_SCALE_X,y:b.y*MAP_SCALE_Y,w:b.w*MAP_SCALE_X,h:b.h*MAP_SCALE_Y})):[];
  $("raceHud").classList.add("visible");$("raceTitle").textContent=boss?"BOSS CIRCUIT":"CORRIDA NORMAL";
  $("raceButton").textContent="SAIR DA CORRIDA";$("checkpointText").textContent=`CHECKPOINT 1/${points.length}`;$("raceProgress").style.width="0%";
  $("modeLabel").textContent=boss?"EVENTO BOSS · CIRCUITO FECHADO":"RACE MODE · TRÂNSITO ATIVO";
