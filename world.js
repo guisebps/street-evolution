@@ -34,16 +34,41 @@ export const connectorRoads = [
   {a:{x:2250,y:1510},b:{x:2940,y:2110},width:142,kind:"arterial"},
   {a:{x:2940,y:2530},b:{x:3600,y:3100},width:160,kind:"connector"},
   {a:{x:3600,y:3100},b:{x:4200,y:3650},width:150,kind:"connector"},
-  {a:{x:3600,y:930},b:{x:4200,y:1510},width:130,kind:"connector"}
+  {a:{x:3600,y:930},b:{x:4200,y:1510},width:130,kind:"connector"},
+  // Curving motorway spine: long high-speed route with several broad bends.
+  {a:{x:3600,y:390},b:{x:3800,y:560},width:220,kind:"motorway"},
+  {a:{x:3800,y:560},b:{x:4000,y:900},width:220,kind:"motorway"},
+  {a:{x:4000,y:900},b:{x:4140,y:1320},width:220,kind:"motorway"},
+  {a:{x:4140,y:1320},b:{x:4080,y:1740},width:220,kind:"motorway"},
+  {a:{x:4080,y:1740},b:{x:4200,y:2110},width:220,kind:"motorway"},
+  {a:{x:4200,y:2110},b:{x:4320,y:2580},width:220,kind:"motorway"},
+  {a:{x:4320,y:2580},b:{x:4200,y:3100},width:220,kind:"motorway"},
+  {a:{x:4200,y:3100},b:{x:4200,y:3650},width:220,kind:"motorway"},
+  // Rural scenic route with a sequence of bends through the hills.
+  {a:{x:4200,y:1510},b:{x:4550,y:1660},width:112,kind:"scenic"},
+  {a:{x:4550,y:1660},b:{x:4680,y:2050},width:112,kind:"scenic"},
+  {a:{x:4680,y:2050},b:{x:4550,y:2440},width:112,kind:"scenic"},
+  {a:{x:4550,y:2440},b:{x:4200,y:2530},width:112,kind:"scenic"},
+  // Roundabout loop and two approach legs in the southern urban area.
+  {a:{x:2250,y:2110},b:{x:2390,y:2110},width:104,kind:"roundabout"},
+  {a:{x:2390,y:2110},b:{x:2350,y:2250},width:104,kind:"roundabout"},
+  {a:{x:2350,y:2250},b:{x:2250,y:2310},width:104,kind:"roundabout"},
+  {a:{x:2250,y:2310},b:{x:2110,y:2250},width:104,kind:"roundabout"},
+  {a:{x:2110,y:2250},b:{x:2070,y:2110},width:104,kind:"roundabout"},
+  {a:{x:2070,y:2110},b:{x:2110,y:1970},width:104,kind:"roundabout"},
+  {a:{x:2110,y:1970},b:{x:2250,y:1910},width:104,kind:"roundabout"},
+  {a:{x:2250,y:1910},b:{x:2390,y:1970},width:104,kind:"roundabout"},
+  {a:{x:2390,y:1970},b:{x:2390,y:2110},width:104,kind:"roundabout"},
+  {a:{x:2390,y:2110},b:{x:2250,y:2110},width:104,kind:"roundabout"},
+  {a:{x:2250,y:2110},b:{x:2250,y:1910},width:104,kind:"roundabout"}
 ];
 const WORLD_SCALE = 2;
 for (const d of districts) { d.x*=WORLD_SCALE; d.y*=WORLD_SCALE; d.w*=WORLD_SCALE; d.h*=WORLD_SCALE; }
-for (const r of verticalRoads) { r.x*=WORLD_SCALE; r.width*=WORLD_SCALE; }
-for (const r of horizontalRoads) { r.y*=WORLD_SCALE; r.width*=WORLD_SCALE; }
+for (const r of verticalRoads) r.x*=WORLD_SCALE;
+for (const r of horizontalRoads) r.y*=WORLD_SCALE;
 for (const r of connectorRoads) {
   r.a.x*=WORLD_SCALE; r.a.y*=WORLD_SCALE;
   r.b.x*=WORLD_SCALE; r.b.y*=WORLD_SCALE;
-  r.width*=WORLD_SCALE;
 }
 function segmentTouchesRect(a,b,r,pad=0){
   const left=r.x-pad,right=r.x+r.w+pad,top=r.y-pad,bottom=r.y+r.h+pad;
@@ -102,10 +127,16 @@ function makeBlocks(){
 export const buildings=makeBlocks();
 
 // Navigation graph. Nodes are junctions; edges are drivable road links.
-export const junctions=[];
-verticalRoads.forEach(v=>horizontalRoads.forEach(h=>junctions.push({x:v.x,y:h.y,id:`${v.x}:${h.y}`})));
 export const roadEdges=[];
 for(const r of connectorRoads)roadEdges.push({a:r.a,b:r.b,length:Math.hypot(r.b.x-r.a.x,r.b.y-r.a.y)});
+export const junctions=[];
+const junctionKeys=new Set();
+function addJunction(p){
+  const key=`${p.x}:${p.y}`;
+  if(!junctionKeys.has(key)){junctionKeys.add(key);junctions.push({x:p.x,y:p.y,id:key});}
+}
+verticalRoads.forEach(v=>horizontalRoads.forEach(h=>addJunction({x:v.x,y:h.y})));
+for(const edge of roadEdges){addJunction(edge.a);addJunction(edge.b);}
 for(const v of verticalRoads){
   const ys=horizontalRoads.map(h=>h.y);
   for(let i=0;i<ys.length-1;i++)roadEdges.push({a:{x:v.x,y:ys[i]},b:{x:v.x,y:ys[i+1]},length:ys[i+1]-ys[i]});
