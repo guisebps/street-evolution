@@ -163,12 +163,12 @@ function makeBlocks(){
   for(const d of districts){
     if(d.id==="hills")continue;
     const industrial=d.id==="industrial"||d.id==="industrialEast"||d.id==="harbor";
-    const depth=industrial?760:620;
-    const length=industrial?980:820;
+    const depth=industrial?700:560;
+    const length=industrial?850:640;
     for(const road of verticalRoads){
       if(road.x<d.x-100||road.x>d.x+d.w+100)continue;
       const from=Math.max(d.y+180,0),to=Math.min(d.y+d.h-180,WORLD.height);
-      for(let y=from+260;y<to-length;y+=industrial?1550:1280){
+      for(let y=from+260;y<to-length;y+=industrial?980:760){
         const seed=Math.floor(road.x+y+d.id.length*31);
         const h=length+((seed%5)*55);
         const w=depth+((seed%4)*45);
@@ -179,7 +179,7 @@ function makeBlocks(){
     for(const road of horizontalRoads){
       if(road.y<d.y-100||road.y>d.y+d.h+100)continue;
       const from=Math.max(d.x+180,0),to=Math.min(d.x+d.w-180,WORLD.width);
-      for(let x=from+260;x<to-length;x+=industrial?1550:1280){
+      for(let x=from+260;x<to-length;x+=industrial?980:760){
         const seed=Math.floor(x+road.y+d.id.length*47);
         const w=length+((seed%5)*55);
         const h=depth+((seed%4)*45);
