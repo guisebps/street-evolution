@@ -112,6 +112,12 @@ function update(dt){
 function worldTransform(c,xOffset,yOffset,scale=1){c.save();c.translate(xOffset,yOffset);c.scale(scale,scale);}
 function drawVehicle(c,x,y,angle,color,playerCar=false,steering=0){
  c.save();c.translate(x,y);c.rotate(angle);
+ // Four visible tyres; the front pair follows steering input.
+ for(const wx of [-10,10])for(const wy of [-13,13]){
+  c.save();c.translate(wx,wy);if(wx>0)c.rotate(steering*.42);
+  c.fillStyle="#090d10";c.fillRect(-5,-4,10,8);
+  c.fillStyle="#465057";c.fillRect(-3,-3,6,6);c.restore();
+ }
  c.fillStyle="#080d11";c.fillRect(-18,-12,38,25);
  c.fillStyle=color;c.fillRect(-17,-10,34,20);
  c.fillStyle="#1b303a";c.fillRect(-6,-8,14,16);
