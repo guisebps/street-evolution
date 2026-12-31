@@ -24,3 +24,6 @@ jobs:
           test -f sw.js
           test -f icons/icon-192.svg
           test -f icons/icon-512.svg
+          test -f tests/world.test.mjs
+      - name: Test world and NPC navigation graph
+        run: npm run test:world
