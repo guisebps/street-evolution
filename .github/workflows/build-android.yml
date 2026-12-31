@@ -14,6 +14,7 @@ on:
       - 'vehicle3d.js'
       - 'city3d.js'
       - 'webgl3d.js'
+      - 'scene3d.js'
       - 'manifest.webmanifest'
       - 'icons/**'
       - 'package.json'
