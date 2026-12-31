@@ -1,5 +1,6 @@
 import {junctions,neighbors} from "./world.js";
-const COLORS=["#d85c54","#4d91b8","#d2ad5d","#789b80","#a58ac0","#d17f48","#aeb9bd"];
+const COLORS=["#d85c54","#4d91b8","#d2ad5d","#789b80","#a58ac0","#d17f48","#aeb9bd","#e1e0d8","#59636b","#8b493d"];
+const MODELS=["hatch","sedan","wagon","compact","van","sedan","hatch","wagon","compact","van"];
 const rand=(a,b)=>a+Math.random()*(b-a);
 export function createTraffic(count=18){
   const starts=[...junctions].sort(()=>Math.random()-.5);
@@ -7,7 +8,7 @@ export function createTraffic(count=18){
     const start=starts[i%starts.length],options=neighbors(start);
     const next=options[Math.floor(Math.random()*options.length)]||junctions[0];
     return {x:start.x,y:start.y,from:start,to:next,angle:Math.atan2(next.y-start.y,next.x-start.x),
-      speed:rand(52,88),currentSpeed:0,color:COLORS[i%COLORS.length],wait:rand(0,1.2),length:24,width:13,routeSeed:i};
+      speed:rand(52,88),currentSpeed:0,color:COLORS[i%COLORS.length],modelType:MODELS[i%MODELS.length],wait:rand(0,1.2),length:24,width:13,routeSeed:i};
   });
 }
 export function updateTraffic(car,dt,player,traffic=[]){
