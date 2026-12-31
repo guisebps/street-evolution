@@ -18,7 +18,7 @@ function makeCar(bodyColor, player = false, type = player ? "corolla" : "sedan")
       for (const p of [points[0], points[i], points[i + 1]]) {
         // vehicle3d uses X=width, Y=length (front is negative), Z=height.
         // Convert to Three.js X=width, Y=height, Z=length.
-        positions.push(p[0] / 36.5, p[2] / 19.5, -p[1] / 27.0);
+        positions.push(p[0] / 36.5, p[2] / 30.5, -p[1] / 27.0);
         colors.push(c.r, c.g, c.b);
       }
     }
@@ -85,7 +85,7 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
   for (const r of roads.connectors) addRoad(r.a, r.b, r.width, r.kind === "motorway");
 
   const windowMaterial = new THREE.MeshStandardMaterial({ color: 0x9bb7b8, emissive: 0x263e43, emissiveIntensity: .16, metalness: .25, roughness: .28 });
-  const windowGeometry = new THREE.BoxGeometry(.22, .29, .035);
+  const windowGeometry = new THREE.BoxGeometry(.32, .42, .05);
   const windows = [];
   const communityBuildings = [];
   const assetLoader = new GLTFLoader();
@@ -118,10 +118,21 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
       const facadeZ = z + d + .055;
       const pilasterMat = new THREE.MeshStandardMaterial({ color: b.type === "shop" ? 0xddd0b6 : 0x536064, roughness: .78 });
       for (const side of [-1, 1]) {
-        const pilaster = new THREE.Mesh(new THREE.BoxGeometry(.13, h, .12), pilasterMat);
+        const pilaster = new THREE.Mesh(new THREE.BoxGeometry(.16, h, .14), pilasterMat);
         pilaster.position.set(x + (side < 0 ? .12 : w - .12), h / 2, facadeZ);
         scene.add(pilaster);
+        const sidePilaster = new THREE.Mesh(new THREE.BoxGeometry(.14, h, .16), pilasterMat);
+        sidePilaster.position.set(side < 0 ? x - .045 : x + w + .045, h / 2, z + d / 2);
+        scene.add(sidePilaster);
       }
+      const rearBand = new THREE.Mesh(new THREE.BoxGeometry(w * .94, .09, .11),
+        new THREE.MeshStandardMaterial({ color: 0x4c5858, roughness: .85 }));
+      rearBand.position.set(x + w / 2, h * .83, z - .055);
+      scene.add(rearBand);
+      const sideBand = new THREE.Mesh(new THREE.BoxGeometry(.11, .09, d * .94),
+        new THREE.MeshStandardMaterial({ color: 0x4c5858, roughness: .85 }));
+      sideBand.position.set(x + w + .055, h * .83, z + d / 2);
+      scene.add(sideBand);
       for (let floor = 1; floor < tall; floor++) {
         const band = new THREE.Mesh(new THREE.BoxGeometry(w * .94, .075, .11), new THREE.MeshStandardMaterial({ color: 0x4c5858, roughness: .85 }));
         band.position.set(x + w / 2, floor * h / tall, facadeZ + .015);
