@@ -11,6 +11,7 @@ test("world dimensions and districts are valid", () => {
   assert.ok(districts.length >= 5);
   assert.equal(districtAt(100, 100), "CENTRO ANTIGO");
   assert.equal(districtAt(42000, 30000), "SERRA DA EVOLUÇÃO");
+  assert.equal(districtAt(5000, 40000), "PORTO INDUSTRIAL");
 });
 
 test("every road edge joins two known junctions", () => {
