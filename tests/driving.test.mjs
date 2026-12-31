@@ -72,6 +72,17 @@ test("drift creates more lateral velocity than normal cornering",()=>{
  assert.ok(lateral(drifting)>lateral(normal));
 });
 
+test("handbrake drift only engages once the car has enough speed",()=>{
+ const slow=car({speed:60,vx:60});
+ const fast=car({speed:120,vx:120});
+ const drift=controls({right:true,drift:true});
+ const slowResult=updateVehicleMotion(slow,drift,.2);
+ const fastResult=updateVehicleMotion(fast,drift,.2);
+ assert.equal(slowResult.drifting,false);
+ assert.equal(fastResult.drifting,true);
+ assert.ok(Math.abs(-fast.vx*Math.sin(fast.angle)+fast.vy*Math.cos(fast.angle))>0);
+});
+
 test("coasting reduces speed slowly through rolling resistance",()=>{
  const p=car({speed:100,vx:100});
  updateVehicleMotion(p,controls(),1);
