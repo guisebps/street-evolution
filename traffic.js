@@ -75,7 +75,12 @@ export function updateTraffic(car,dt,player,traffic=[]){
     car.angle=Math.atan2(next.y-arrived.y,next.x-arrived.x);
   }else if(d>0.001){
     const nx=car.x+fx*distanceToMove,ny=car.y+fy*distanceToMove;
-    const blocked=traffic.some(other=>other!==car&&Math.hypot(nx-other.x,ny-other.y)<72);
+    const blocked=traffic.some(other=>{
+      if(other===car)return false;
+      const ox=other.x-nx,oy=other.y-ny;
+      const ahead=ox*fx+oy*fy,lateral=Math.abs(ox*fy-oy*fx);
+      return Math.hypot(ox,oy)<72&&ahead>-20&&lateral<38;
+    });
     if(blocked){car.currentSpeed=0;car.wait=Math.max(car.wait,.08);}
     else{car.x=nx;car.y=ny;car.angle=Math.atan2(dy,dx);}
   }
