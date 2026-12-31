@@ -1,4 +1,4 @@
-const CACHE="street-evolution-v6";
+const CACHE="street-evolution-v7";
 const FILES=["./","./index.html","./style.css","./main.js","./game.js","./world.js","./traffic.js","./driving.js","./vehicle3d.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg"];
 
 self.addEventListener("install",event=>{
@@ -16,7 +16,8 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
   if(event.request.method!=="GET")return;
   const url=new URL(event.request.url);
-  if(url.origin!==location.origin)return;
+  const communityAsset=url.origin==="https://models.vinish.dev" && url.pathname.endsWith(".glb");
+  if(url.origin!==location.origin&&!communityAsset)return;
   event.respondWith(
     fetch(event.request).then(response=>{
       if(response.ok){
@@ -24,6 +25,6 @@ self.addEventListener("fetch",event=>{
         caches.open(CACHE).then(cache=>cache.put(event.request,copy));
       }
       return response;
-    }).catch(()=>caches.match(event.request).then(cached=>cached||caches.match("./index.html")))
+    }).catch(()=>caches.match(event.request).then(cached=>cached||(communityAsset?Promise.reject(new Error("Community GLB not cached for offline use")):caches.match("./index.html"))))
   );
 });
