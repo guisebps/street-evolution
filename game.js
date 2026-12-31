@@ -66,9 +66,16 @@ function update(dt){
  let nx=player.x+player.vx*dt,ny=player.y+player.vy*dt;
  // Resolve impacts per axis so the car does not get trapped inside a building.
  let impact=collision(nx,player.y);
- if(impact){nx=player.x;player.vx*=-.24;player.speed*=.78;}
+ if(impact){
+  // Off-centre contact adds a small yaw impulse instead of a perfectly flat bounce.
+  player.angle+=clamp(player.vy/220,-.18,.18);
+  nx=player.x;player.vx*=-.24;player.speed*=.78;
+ }
  const sideImpact=collision(nx,ny);
- if(sideImpact){ny=player.y;player.vy*=-.24;player.speed*=.78;impact=impact||sideImpact;}
+ if(sideImpact){
+  player.angle-=clamp(player.vx/220,-.18,.18);
+  ny=player.y;player.vy*=-.24;player.speed*=.78;impact=impact||sideImpact;
+ }
  if(impact){player.damage=clamp(player.damage+Math.max(1,Math.abs(player.speed)*.025),0,100);say("Impacto: "+impact);}
  player.x=clamp(nx,22,WORLD.width-22);player.y=clamp(ny,22,WORLD.height-22);
  // Traffic is solid: contact transfers momentum and costs speed.
@@ -79,6 +86,9 @@ function update(dt){
    const nx=dx/gap,ny=dy/gap,overlap=minimum-gap;
    player.x+=nx*overlap;player.y+=ny*overlap;
    player.vx=player.vx*.48+nx*34;player.vy=player.vy*.48+ny*34;
+   const headingX=Math.cos(player.angle),headingY=Math.sin(player.angle);
+   const impactSide=headingX*ny-headingY*nx;
+   player.angle+=clamp(impactSide*.16,-.16,.16);
    player.speed*=.72;player.damage=clamp(player.damage+2.5,0,100);
    if(!player.lastTrafficHit||performance.now()-player.lastTrafficHit>900){say("Colisão com trânsito!");player.lastTrafficHit=performance.now();}
   }
