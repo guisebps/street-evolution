@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir -p assets/vehicles
           curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/sedan-01.glb -o assets/vehicles/sedan-01.glb
+          curl --fail --location --retry 3 https://grab3d.com/dl/1990s-sedan/1990s-sedan.glb -o assets/vehicles/hero-1990s-sedan.glb
           curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/race-car-01.glb -o assets/vehicles/race-car-01.glb
           curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/sports-car-01.glb -o assets/vehicles/sports-car-01.glb
           curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/taxi-01.glb -o assets/vehicles/taxi-01.glb
