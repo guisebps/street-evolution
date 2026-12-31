@@ -1,53 +1,83 @@
-// Vehicle motion in world coordinates.
-// Scale: 10 world units = 1 metre. Speed is stored in world units/second.
-// Display conversion: world units/s * 0.36 = km/h.
+// Vehicle dynamics use SI units internally: 10 world units = 1 metre.
 export const WORLD_UNITS_PER_METRE=10;
 export const KMH_PER_WORLD_UNIT_PER_SECOND=3.6/WORLD_UNITS_PER_METRE;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-const approach=(value,target,amount)=>value<target?Math.min(target,value+amount):Math.max(target,value-amount);
 
+// Individual vehicle profiles keep the physics tied to each car's specifications.
+// First reference: 1998 Corolla 1.6 16v manual; game-specific limiter requested at 150 km/h.
+export const VEHICLE_PROFILES=Object.freeze({
+  corolla1998_16_manual:Object.freeze({
+    id:"corolla1998_16_manual",
+    label:"Toyota Corolla 1.6 16v manual (1998)",
+    engine:"4A-FE 1.6 16v",
+    powerKw:81,
+    torqueNm:150,
+    massKg:1120,
+    maxSpeedKmh:150,
+    zeroTo100KmhSeconds:10.2,
+    accelerationBands:Object.freeze([
+      Object.freeze({untilKmh:60,metresPerSecondSquared:3.1}),
+      Object.freeze({untilKmh:100,metresPerSecondSquared:2.3}),
+      Object.freeze({untilKmh:130,metresPerSecondSquared:1.35}),
+      Object.freeze({untilKmh:150,metresPerSecondSquared:.65})
+    ]),
+    reverseAcceleration:1.2,
+    serviceBrakeDeceleration:7.0,
+    coastDeceleration:.18,
+    reverseCoastDeceleration:.25,
+    reverseTopSpeedKmh:28,
+    steeringYawRate:.92,
+    driftYawRate:1.18
+  })
+});
+export const DEFAULT_VEHICLE_PROFILE=VEHICLE_PROFILES.corolla1998_16_manual;
 export const VEHICLE_TUNING=Object.freeze({
-  acceleration:30,             // 3.0 m/s², original calibrated acceleration
-  reverseAcceleration:12,      // 1.2 m/s²
-  serviceBrakeDeceleration:72,// 7.2 m/s²
-  coastDeceleration:2.2,       // rolling + drivetrain resistance
-  reverseCoastDeceleration:3.0,
-  topSpeed:220/0.36,           // 220 km/h in world units/s
-  reverseTopSpeed:28/0.36      // 28 km/h
+  acceleration:DEFAULT_VEHICLE_PROFILE.accelerationBands[0].metresPerSecondSquared*WORLD_UNITS_PER_METRE,
+  reverseAcceleration:DEFAULT_VEHICLE_PROFILE.reverseAcceleration*WORLD_UNITS_PER_METRE,
+  serviceBrakeDeceleration:DEFAULT_VEHICLE_PROFILE.serviceBrakeDeceleration*WORLD_UNITS_PER_METRE,
+  coastDeceleration:DEFAULT_VEHICLE_PROFILE.coastDeceleration*WORLD_UNITS_PER_METRE,
+  reverseCoastDeceleration:DEFAULT_VEHICLE_PROFILE.reverseCoastDeceleration*WORLD_UNITS_PER_METRE,
+  topSpeed:DEFAULT_VEHICLE_PROFILE.maxSpeedKmh/KMH_PER_WORLD_UNIT_PER_SECOND,
+  reverseTopSpeed:DEFAULT_VEHICLE_PROFILE.reverseTopSpeedKmh/KMH_PER_WORLD_UNIT_PER_SECOND
 });
 
 export function speedKmh(worldUnitsPerSecond){
   return Math.round(Math.abs(worldUnitsPerSecond)*KMH_PER_WORLD_UNIT_PER_SECOND);
 }
+function accelerationForSpeed(worldUnitsPerSecond,profile){
+  const kmh=speedKmh(worldUnitsPerSecond);
+  const band=profile.accelerationBands.find(item=>kmh<item.untilKmh)||profile.accelerationBands[profile.accelerationBands.length-1];
+  return band.metresPerSecondSquared*WORLD_UNITS_PER_METRE;
+}
 
-export function updateVehicleMotion(player,input,dt){
+export function updateVehicleMotion(player,input,dt,profile=DEFAULT_VEHICLE_PROFILE){
   const steer=(input.right?1:0)-(input.left?1:0);
-  const tune=VEHICLE_TUNING;
   if(input.brake){
-    if(player.speed>0)player.speed=Math.max(0,player.speed-tune.serviceBrakeDeceleration*dt);
-    else player.speed=Math.max(-tune.reverseTopSpeed,player.speed-tune.reverseAcceleration*dt);
+    if(player.speed>0)player.speed=Math.max(0,player.speed-profile.serviceBrakeDeceleration*WORLD_UNITS_PER_METRE*dt);
+    else player.speed=Math.max(-profile.reverseTopSpeedKmh/KMH_PER_WORLD_UNIT_PER_SECOND,player.speed-profile.reverseAcceleration*WORLD_UNITS_PER_METRE*dt);
   }else if(input.accelerate){
-    if(player.speed<0)player.speed=Math.min(0,player.speed+tune.serviceBrakeDeceleration*.58*dt);
-    else player.speed=Math.min(tune.topSpeed,player.speed+tune.acceleration*dt);
+    if(player.speed<0)player.speed=Math.min(0,player.speed+profile.serviceBrakeDeceleration*WORLD_UNITS_PER_METRE*.58*dt);
+    else{
+      const limit=profile.maxSpeedKmh/KMH_PER_WORLD_UNIT_PER_SECOND;
+      player.speed=Math.min(limit,player.speed+accelerationForSpeed(player.speed,profile)*dt);
+    }
   }else if(player.speed>0){
-    player.speed=Math.max(0,player.speed-tune.coastDeceleration*dt);
+    player.speed=Math.max(0,player.speed-profile.coastDeceleration*WORLD_UNITS_PER_METRE*dt);
   }else if(player.speed<0){
-    player.speed=Math.min(0,player.speed+tune.reverseCoastDeceleration*dt);
+    player.speed=Math.min(0,player.speed+profile.reverseCoastDeceleration*WORLD_UNITS_PER_METRE*dt);
   }
 
   const drifting=Boolean(input.drift&&steer!==0&&player.speed>42);
   const speedFactor=clamp((Math.abs(player.speed)-8)/110,0,1);
   const direction=player.speed<0?-1:1;
-  // Steering is speed-sensitive: yaw rate falls at very low speed, then
-  // lateral tyre force builds progressively rather than snapping direction.
-  const maxYawRate=drifting?1.18:.92;
+  const maxYawRate=drifting?profile.driftYawRate:profile.steeringYawRate;
   const targetYawRate=steer*direction*maxYawRate*speedFactor;
   const yawResponse=drifting?3.2:5.2;
   player.yawRate=Number.isFinite(player.yawRate)?player.yawRate:0;
   player.yawRate+=(targetYawRate-player.yawRate)*Math.min(1,yawResponse*dt);
   if(!steer||speedFactor===0)player.yawRate*=Math.exp(-dt*2.4);
-  player.angle+=player.yawRate*dt;
 
+  player.angle+=player.yawRate*dt;
   const fx=Math.cos(player.angle),fy=Math.sin(player.angle);
   let forwardSpeed=player.vx*fx+player.vy*fy;
   let lateralSpeed=-player.vx*fy+player.vy*fx;
