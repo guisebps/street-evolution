@@ -1,6 +1,10 @@
 # Street Evolution — evolução para 3D real
 
 ## Estado da implementação
+- Nova branch `feature/real-3d-world`: introduz Three.js como renderer de mundo em tempo real, mantendo o módulo de física/condução e o minimapa existentes.
+- A cena 3D tem estrada, passeios, edifícios volumétricos, janelas instanciadas, parques, árvores, luz direcional, sombras e câmara de perseguição.
+- Parte dos edifícios e os veículos NPC usam GLB comunitários CC0 do projeto Low Poly City Kit; o jogo mantém geometria de recurso caso o download dos modelos não esteja disponível. Os modelos são descarregados uma vez e guardados na cache offline quando a app tem ligação.
+- Three.js e GLTFLoader são empacotados localmente pelo esbuild; o runtime não depende de CDN para o motor.
 - O mapa jogável foi reduzido de 5 km × 5 km para **3 km × 3 km**; os testes de mundo foram atualizados para validar a nova escala.
 - A geração procedural de edifícios foi densificada com lotes menores e intervalos mais curtos. A elevação do terreno fica explicitamente adiada para uma fase posterior.
 O jogo atual é mobile-first, Canvas 2D com projeção pseudo-3D, JavaScript ES modules e Capacitor Android. A condução, colisões, trânsito, corridas, mapa e HUD existentes devem manter-se operacionais durante a migração.
