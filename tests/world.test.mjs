@@ -144,3 +144,16 @@ test("every non-mountain district receives a populated building set",()=>{
   }
   assert.ok(buildings.length>=100,`city should contain a dense building population, found ${buildings.length}`);
 });
+
+test("generated building footprints never intrude into road corridors",()=>{
+  for(const b of buildings){
+    for(const road of verticalRoads){
+      const overlaps=b.x<road.x+road.width/2+55&&b.x+b.w>road.x-road.width/2-55;
+      assert.equal(overlaps,false,`${b.id} intrudes into a vertical road`);
+    }
+    for(const road of horizontalRoads){
+      const overlaps=b.y<road.y+road.width/2+55&&b.y+b.h>road.y-road.width/2-55;
+      assert.equal(overlaps,false,`${b.id} intrudes into a horizontal road`);
+    }
+  }
+});
