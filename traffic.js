@@ -1,6 +1,6 @@
 import {junctions,neighbors,roadEdges} from "./world.js";
 const COLORS=["#d85c54","#4d91b8","#d2ad5d","#789b80","#a58ac0","#d17f48","#aeb9bd","#e1e0d8","#59636b","#8b493d"];
-const MODELS=["hatch","sedan","wagon","compact","van","sedan","hatch","wagon","compact","van"];
+const MODELS=["hatch","sedan","wagon","compact","van","taxi","police","pickup","bus","race"];
 const rand=(a,b)=>a+Math.random()*(b-a);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
