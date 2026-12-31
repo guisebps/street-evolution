@@ -118,10 +118,13 @@ function update(dt){
  const magnitude=Math.abs(player.speed);
  const gear=player.speed< -2?"R":magnitude<4?"N":magnitude<60?"1":magnitude<115?"2":magnitude<175?"3":magnitude<235?"4":"5";
  $("gear").textContent=gear+" · "+(gear==="R"?"MARCHA-ATRÁS":gear==="N"?"NEUTRO":"MUDANÇA");
+ $("damageValue").textContent=Math.round(player.damage)+"%";
+ $("damageBar").style.width=player.damage+"%";
+ $("damageBar").classList.toggle("critical",player.damage>=70);
  toastTimer=Math.max(0,toastTimer-dt);
 }
 function worldTransform(c,xOffset,yOffset,scale=1){c.save();c.translate(xOffset,yOffset);c.scale(scale,scale);}
-function drawVehicle(c,x,y,angle,color,playerCar=false,steering=0){
+function drawVehicle(c,x,y,angle,color,playerCar=false,steering=0,damage=0){
  c.save();c.translate(x,y);c.rotate(angle);
  // Four visible tyres; the front pair follows steering input.
  for(const wx of [-10,10])for(const wy of [-13,13]){
@@ -139,6 +142,12 @@ function drawVehicle(c,x,y,angle,color,playerCar=false,steering=0){
   c.fillStyle="#f1d08a";c.fillRect(-3,-10,5,20);
   c.fillStyle="#fff4d0";c.fillRect(15,-7,2,4);c.fillRect(15,3,2,4);
   c.fillStyle=input.brake?"#ff3e36":"#8c3434";c.fillRect(-18,-9,3,6);c.fillRect(-18,3,3,6);
+  if(damage>8){
+   c.strokeStyle=damage>65?"#17191a":"#d5c6a5";c.lineWidth=damage>65?2.5:1.2;
+   c.beginPath();c.moveTo(-12,-7);c.lineTo(-7,-3);c.lineTo(-10,1);c.lineTo(-5,5);c.stroke();
+   if(damage>28){c.beginPath();c.moveTo(5,7);c.lineTo(9,3);c.lineTo(7,-1);c.stroke();}
+   if(damage>55){c.fillStyle="#17191a";c.fillRect(-16,-7,4,5);c.fillRect(10,4,5,4);}
+  }
  }
  c.restore();
 }
@@ -210,7 +219,7 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
   race.points.forEach((p,i)=>{c.beginPath();c.arc(p[0],p[1],78,0,Math.PI*2);c.strokeStyle=i===race.index?"#ffe18a":"#ffe18a55";c.lineWidth=i===race.index?10:4;c.stroke();c.fillStyle="#ffe18a";c.font="bold 28px system-ui";c.fillText(String(i+1),p[0]-8,p[1]+10);});
  }
  if(includeCars){for(const car of traffic)drawVehicle(c,car.x,car.y,car.angle,car.color,false);}
- if(includePlayer)drawVehicle(c,player.x,player.y,player.angle,"#bd4147",true,steeringInput);
+ if(includePlayer)drawVehicle(c,player.x,player.y,player.angle,"#bd4147",true,steeringInput,player.damage);
  c.restore();
 }
 function render(){
