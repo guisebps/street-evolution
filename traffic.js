@@ -63,6 +63,8 @@ export function updateTraffic(car,dt,player,traffic=[]){
   car.currentSpeed+=(desiredSpeed-car.currentSpeed)*Math.min(1,dt*4);
   const distanceToMove=car.currentSpeed*dt*.62;
   if(d<=distanceToMove+2){
+    const junctionBlocked=traffic.some(other=>other!==car&&Math.hypot(car.to.x-other.x,car.to.y-other.y)<34);
+    if(junctionBlocked){car.currentSpeed=0;car.wait=Math.max(car.wait,.12);return;}
     car.x=car.to.x;car.y=car.to.y;
     const previous=car.from,arrived=car.to;
     const options=neighbors(arrived);
