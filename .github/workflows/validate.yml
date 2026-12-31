@@ -1,0 +1,26 @@
+name: Validate game
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          for file in main.js game.js world.js traffic.js; do
+            node --check "$file"
+          done
+      - name: Check app entry files
+        run: |
+          test -f index.html
+          test -f manifest.webmanifest
+          test -f sw.js
+          test -f icons/icon-192.svg
+          test -f icons/icon-512.svg
