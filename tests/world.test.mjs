@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   WORLD, districts, verticalRoads, horizontalRoads, connectorRoads,
-  junctions, roadEdges, buildings, parks, districtAt, onRoad
+  junctions, roadEdges, buildings, parks, districtAt, onRoad,
+  circleIntersectsRect, isWithinWorld
 } from "../world.js";
 
 test("world dimensions and districts are valid", () => {
@@ -62,4 +63,19 @@ test("generated buildings stay inside the world and clear parks", () => {
       assert.equal(overlaps, false, `building ${b.id} overlaps a park`);
     }
   }
+});
+
+
+test("vehicle footprint detects rectangle corners without square false positives", () => {
+  const obstacle={x:100,y:100,w:40,h:40};
+  assert.equal(circleIntersectsRect(90,90,14,obstacle),false);
+  assert.equal(circleIntersectsRect(90,100,14,obstacle),true);
+  assert.equal(circleIntersectsRect(120,120,14,obstacle),true);
+});
+
+test("world bounds keep the complete vehicle footprint inside the map", () => {
+  assert.equal(isWithinWorld(18,18,18),true);
+  assert.equal(isWithinWorld(17,100,18),false);
+  assert.equal(isWithinWorld(WORLD.width-18,100,18),true);
+  assert.equal(isWithinWorld(WORLD.width-17,100,18),false);
 });
