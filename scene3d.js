@@ -181,6 +181,9 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
 
   const playerCar = makeCar(0x9b303b, true); scene.add(playerCar);
   const trafficCars = [];
+  const trafficAssetPaths = ["veiculos/carro.glb","veiculos/carro_eletrico.glb","veiculos/taxi.glb","veiculos/onibus.glb","veiculos/caminhao.glb"];
+  const trafficModels = new Map();
+  trafficAssetPaths.forEach(path => assetLoader.load(assetRoot + path, gltf => trafficModels.set(path, gltf.scene), undefined, () => {}));
   const resize = () => { const width = window.innerWidth, height = window.innerHeight; renderer.setSize(width,height,false); camera.aspect=width/height; camera.updateProjectionMatrix(); };
   window.addEventListener("resize",resize); resize();
 
@@ -191,8 +194,23 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     playerCar.rotation.z = Math.max(-.035,Math.min(.035,steering*.025));
     traffic.forEach((car,index)=>{
       let model=trafficCars[index];
-      if(!model){ model=makeCar(car.color || 0x667b83);scene.add(model);trafficCars[index]=model; }
-      model.visible=true;model.position.set(v(car.x),0,v(car.y));model.rotation.y=Math.PI/2-car.angle;
+      const assetPath=trafficAssetPaths[index % trafficAssetPaths.length];
+      const source=trafficModels.get(assetPath);
+      if(!model){ model=makeCar(car.color || 0x667b83);scene.add(model);trafficCars[index]=model;model.userData.assetPath="fallback"; }
+      if(source && model.userData.assetPath !== assetPath){
+        scene.remove(model);
+        model=source.clone(true);
+        model.updateMatrixWorld(true);
+        const bounds=new THREE.Box3().setFromObject(model);
+        const size=bounds.getSize(new THREE.Vector3());
+        const scale=4.2/Math.max(size.z,.01);
+        model.scale.setScalar(scale);
+        model.position.y=-bounds.min.y*scale;
+        model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
+        model.userData.assetPath=assetPath;
+        scene.add(model);trafficCars[index]=model;
+      }
+      model.visible=true;model.position.x=v(car.x);model.position.z=v(car.y);model.rotation.y=-Math.PI/2-car.angle;
     });
     for(let i=traffic.length;i<trafficCars.length;i++)trafficCars[i].visible=false;
     const fx=Math.cos(heading),fz=Math.sin(heading);
