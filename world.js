@@ -1,5 +1,5 @@
 // Street Evolution — definição de mundo e geometria da cidade.
-export const WORLD = { width: 3600, height: 2800 };
+export const WORLD = { width: 4800, height: 4000 };
 
 export const districts = [
   { id:"oldtown", name:"CENTRO ANTIGO", x:0, y:0, w:1180, h:980, color:"#34484b" },
@@ -7,18 +7,22 @@ export const districts = [
   { id:"residential", name:"BAIRRO RESIDENCIAL", x:0, y:1600, w:1550, h:1200, color:"#2e493b" },
   { id:"industrial", name:"ZONA INDUSTRIAL", x:2150, y:1450, w:1450, h:1350, color:"#49443b" },
   { id:"boulevard", name:"AVENIDAS CENTRAIS", x:1150, y:1000, w:1050, h:650, color:"#34494b" },
-  { id:"harbor", name:"PERIFERIA LESTE", x:2800, y:1000, w:800, h:450, color:"#35433d" }
+  { id:"harbor", name:"PERIFERIA LESTE", x:2800, y:1000, w:800, h:450, color:"#35433d" },
+  { id:"outskirts", name:"ESTRADA NACIONAL", x:3600, y:0, w:1200, h:1550, color:"#4a5148" },
+  { id:"hills", name:"ZONA DAS COLINAS", x:3600, y:1550, w:1200, h:1250, color:"#3a5142" },
+  { id:"south", name:"SUBÚRBIOS DO SUL", x:1550, y:2800, w:2050, h:1200, color:"#39483d" },
+  { id:"industrialEast", name:"PORTO INDUSTRIAL", x:3600, y:2800, w:1200, h:1200, color:"#4b463d" }
 ];
 
 export const verticalRoads = [
   {x:420,width:118,kind:"street"},{x:1010,width:118,kind:"street"},
   {x:1640,width:166,kind:"avenue"},{x:2250,width:118,kind:"street"},
-  {x:2940,width:142,kind:"arterial"}
+  {x:2940,width:142,kind:"arterial"},{x:3600,width:190,kind:"arterial"},{x:4200,width:150,kind:"street"}
 ];
 export const horizontalRoads = [
   {y:390,width:118,kind:"street"},{y:930,width:166,kind:"avenue"},
   {y:1510,width:118,kind:"street"},{y:2110,width:118,kind:"street"},
-  {y:2530,width:142,kind:"arterial"}
+  {y:2530,width:142,kind:"arterial"},{y:3100,width:190,kind:"arterial"},{y:3650,width:150,kind:"street"}
 ];
 
 
@@ -27,7 +31,10 @@ export const connectorRoads = [
   {a:{x:1010,y:390},b:{x:1640,y:930},width:132,kind:"connector"},
   {a:{x:1010,y:1510},b:{x:1640,y:930},width:118,kind:"street"},
   {a:{x:1640,y:1510},b:{x:2250,y:930},width:132,kind:"connector"},
-  {a:{x:2250,y:1510},b:{x:2940,y:2110},width:142,kind:"arterial"}
+  {a:{x:2250,y:1510},b:{x:2940,y:2110},width:142,kind:"arterial"},
+  {a:{x:2940,y:2530},b:{x:3600,y:3100},width:160,kind:"connector"},
+  {a:{x:3600,y:3100},b:{x:4200,y:3650},width:150,kind:"connector"},
+  {a:{x:3600,y:930},b:{x:4200,y:1510},width:130,kind:"connector"}
 ];
 function segmentTouchesRect(a,b,r,pad=0){
   const left=r.x-pad,right=r.x+r.w+pad,top=r.y-pad,bottom=r.y+r.h+pad;
@@ -47,7 +54,9 @@ export const parks = [
   {x:1220,y:120,w:300,h:190,name:"Praça da Estação"},
   {x:2500,y:1080,w:290,h:230,name:"Parque Comercial"},
   {x:1770,y:2240,w:260,h:270,name:"Parque Industrial"},
-  {x:600,y:2240,w:310,h:190,name:"Jardim Residencial"}
+  {x:600,y:2240,w:310,h:190,name:"Jardim Residencial"},
+  {x:3850,y:1750,w:260,h:320,name:"Parque das Colinas"},
+  {x:1850,y:3300,w:330,h:220,name:"Jardim do Sul"}
 ];
 
 export function districtAt(x,y){
