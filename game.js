@@ -273,7 +273,7 @@ function drawPerspectiveVehicle(car,playerCar=false){
  ctx.fillStyle="#252d30";ctx.fillRect(-w*.44,-h*.49,w*.88,h*.055);ctx.fillRect(-w*.43,h*.40,w*.86,h*.07);
  ctx.fillStyle="#f5e7b5";ctx.fillRect(-w*.39,-h*.47,w*.19,h*.055);ctx.fillRect(w*.20,-h*.47,w*.19,h*.055);
  ctx.fillStyle="#e95c50";ctx.fillRect(-w*.40,h*.34,w*.18,h*.07);ctx.fillRect(w*.22,h*.34,w*.18,h*.07);
- ctx.fillStyle="#ffffff55";ctx.fillRect(-w*.18,-h*.42,w*.36,w*.018);
+ ctx.fillStyle="#ffffff55";ctx.fillRect(-w*.18,-h*.42,w*.36,h*.018);
  ctx.restore();
 }
 function drawProjectedPark(park){
