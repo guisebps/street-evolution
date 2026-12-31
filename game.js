@@ -38,8 +38,17 @@ function collision(x,y){
 }
 function update(dt){
  const steer=(input.right?1:0)-(input.left?1:0);
- let accel=input.accelerate?185:0;if(input.brake)accel-=275;
- player.speed=clamp(player.speed+(accel-(player.speed>0?30:0))*dt,0,285);
+ // Travão progressivo: trava a marcha para a frente e, parado, passa a marcha-atrás.
+ if(input.brake){
+  if(player.speed>0)player.speed=Math.max(0,player.speed-310*dt);
+  else player.speed=Math.max(-78,player.speed-92*dt);
+ }else if(input.accelerate){
+  if(player.speed<0)player.speed=Math.min(0,player.speed+250*dt);
+  else player.speed=Math.min(285,player.speed+155*dt);
+ }else{
+  if(player.speed>0)player.speed=Math.max(0,player.speed-30*dt);
+  else if(player.speed<0)player.speed=Math.min(0,player.speed+26*dt);
+ }
  const drifting=input.drift&&steer!==0&&player.speed>42;
  player.angle+=steer*dt*(player.speed/125)*(drifting?1.12:.72);
  const fx=Math.cos(player.angle),fy=Math.sin(player.angle),slip=drifting?steer*.48:0;
@@ -52,7 +61,7 @@ function update(dt){
  if(impact){nx=player.x;player.vx*=-.24;player.speed*=.78;}
  const sideImpact=collision(nx,ny);
  if(sideImpact){ny=player.y;player.vy*=-.24;player.speed*=.78;impact=impact||sideImpact;}
- if(impact){player.damage=clamp(player.damage+Math.max(1,player.speed*.025),0,100);say("Impacto: "+impact);}
+ if(impact){player.damage=clamp(player.damage+Math.max(1,Math.abs(player.speed)*.025),0,100);say("Impacto: "+impact);}
  player.x=clamp(nx,22,WORLD.width-22);player.y=clamp(ny,22,WORLD.height-22);
  // Traffic is solid: contact transfers momentum and costs speed.
  for(const car of traffic){
@@ -79,9 +88,10 @@ function update(dt){
  }
  camera.x+=(player.x-camera.x)*Math.min(1,dt*4);camera.y+=(player.y-camera.y)*Math.min(1,dt*4);
  $("district").textContent="CIDADE 01 · "+districtAt(player.x,player.y);
- $("speed").textContent=Math.round(player.speed);
- const gear=player.speed<4?"N":player.speed<60?"1":player.speed<115?"2":player.speed<175?"3":player.speed<235?"4":"5";
- $("gear").textContent=gear+" · "+(gear==="N"?"NEUTRO":"MUDANÇA");
+ $("speed").textContent=Math.round(Math.abs(player.speed));
+ const magnitude=Math.abs(player.speed);
+ const gear=player.speed< -2?"R":magnitude<4?"N":magnitude<60?"1":magnitude<115?"2":magnitude<175?"3":magnitude<235?"4":"5";
+ $("gear").textContent=gear+" · "+(gear==="R"?"MARCHA-ATRÁS":gear==="N"?"NEUTRO":"MUDANÇA");
  toastTimer=Math.max(0,toastTimer-dt);
 }
 function worldTransform(c,xOffset,yOffset,scale=1){c.save();c.translate(xOffset,yOffset);c.scale(scale,scale);}
