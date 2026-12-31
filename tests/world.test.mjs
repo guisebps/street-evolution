@@ -10,8 +10,8 @@ test("world dimensions and districts are valid", () => {
   assert.ok(WORLD.width > 0 && WORLD.height > 0);
   assert.ok(districts.length >= 5);
   assert.equal(districtAt(100, 100), "CENTRO ANTIGO");
-  assert.equal(districtAt(42000, 30000), "SERRA DA EVOLUÇÃO");
-  assert.equal(districtAt(5000, 40000), "PORTO INDUSTRIAL");
+  assert.equal(districtAt(25200, 22500), "SERRA DA EVOLUÇÃO");
+  assert.equal(districtAt(3000, 27000), "PORTO INDUSTRIAL");
 });
 
 test("every road edge joins two known junctions", () => {
@@ -109,8 +109,8 @@ test("world bounds keep the complete vehicle footprint inside the map", () => {
 });
 
 test("expanded city adds long arterials and new connected districts", () => {
-  assert.equal(WORLD.width, 50000);
-  assert.equal(WORLD.height, 50000);
+  assert.equal(WORLD.width, 30000);
+  assert.equal(WORLD.height, 30000);
   assert.ok(verticalRoads.length >= 7);
   assert.ok(horizontalRoads.length >= 6);
   assert.ok(connectorRoads.length >= 7);
@@ -122,9 +122,9 @@ test("expanded city adds long arterials and new connected districts", () => {
   assert.ok(roadEdges.some(edge => edge.length > 700), "new long routes should support high-speed driving");
 });
 
-test("the playable map is exactly five kilometres by five kilometres", () => {
-  assert.equal(WORLD.width / 10, 5000);
-  assert.equal(WORLD.height / 10, 5000);
+test("the playable map is exactly three kilometres by three kilometres", () => {
+  assert.equal(WORLD.width / 10, 3000);
+  assert.equal(WORLD.height / 10, 3000);
 });
 
 test("mountain pass is a continuous winding road linked to the main network", () => {
