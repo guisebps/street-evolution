@@ -264,6 +264,35 @@ function drawPerspectiveVehicle(car,playerCar=false){
  }
  ctx.restore();
 }
+function drawProjectedPark(park){
+ const corners=[
+  {x:park.x,y:park.y,z:0},{x:park.x+park.w,y:park.y,z:0},
+  {x:park.x+park.w,y:park.y+park.h,z:0},{x:park.x,y:park.y+park.h,z:0}
+ ];
+ projectedQuad(corners,"#426b49","#8e9876",2);
+ // A pale footpath gives parks a readable shape from the driving camera.
+ projectedQuad([
+  {x:park.x+18,y:park.y+park.h*.48,z:1},
+  {x:park.x+park.w-18,y:park.y+park.h*.48,z:1},
+  {x:park.x+park.w-18,y:park.y+park.h*.56,z:1},
+  {x:park.x+18,y:park.y+park.h*.56,z:1}
+ ],"#b6aa8a");
+ const count=Math.max(5,Math.round((park.w+park.h)/48));
+ for(let i=0;i<count;i++){
+  const tx=park.x+28+((i*73+park.y*.13)%(Math.max(1,park.w-56)));
+  const ty=park.y+28+((i*47+park.x*.09)%(Math.max(1,park.h-56)));
+  const base=perspectiveProject(tx,ty,0),top=perspectiveProject(tx,ty,43);
+  if(!base||!top||base.y<height*.32||base.y>height*1.08)continue;
+  const scale=clamp(210/(base.depth+75),.08,1.35);
+  const radius=15*scale;
+  ctx.fillStyle="#243d2d88";ctx.beginPath();ctx.ellipse(base.x+radius*.3,base.y+radius*.35,radius*1.15,radius*.48,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#604b37";ctx.lineWidth=Math.max(1,5*scale);ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(top.x,top.y);ctx.stroke();
+  const canopyY=top.y-radius*.55;
+  ctx.fillStyle=i%3===0?"#31583b":i%3===1?"#3c6843":"#496f45";
+  ctx.beginPath();ctx.arc(top.x,canopyY,radius,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#78905a";ctx.beginPath();ctx.arc(top.x-radius*.24,canopyY-radius*.25,radius*.48,0,Math.PI*2);ctx.fill();
+ }
+}
 function renderPerspective(){
  const sky=ctx.createLinearGradient(0,0,0,height*.55);sky.addColorStop(0,"#7c9aab");sky.addColorStop(.68,"#c0bba4");sky.addColorStop(1,"#65715f");
  ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
@@ -294,7 +323,7 @@ function renderPerspective(){
  for(const r of verticalRoads)roadStrip({x:r.x,y:0},{x:r.x,y:WORLD.height},r.width,r.kind);
  for(const r of horizontalRoads)roadStrip({x:0,y:r.y},{x:WORLD.width,y:r.y},r.width,r.kind);
  for(const r of connectorRoads)roadStrip(r.a,r.b,r.width,r.kind);
- // Event barriers are drawn as projected warning boards across their closed street.
+ // Parks and trees add scale and recognizable landmarks beside the road network.\n for(const park of parks)drawProjectedPark(park);\n // Event barriers are drawn as projected warning boards across their closed street.
  for(const b of barriers)projectedQuad([{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}],"#d94e42","#f4d9a0",3);
  for(const car of traffic)drawPerspectiveVehicle(car,false);
  // The player's bonnet stays anchored low in frame while the world flows beneath it.
