@@ -199,6 +199,29 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
   }
 
   const playerCar = makeCar(0x9b303b, true); scene.add(playerCar);
+  let playerCommunityModel = null;
+  const playerModelUrls = [
+    "https://grab3d.com/dl/1990s-sedan/1990s-sedan.glb",
+    "https://mint.gg/free-3d-models/download/low-poly-sedan.glb",
+    assetRoot + "veiculos/carro.glb"
+  ];
+  const loadPlayerModel = index => {
+    if (index >= playerModelUrls.length) return;
+    new GLTFLoader().load(playerModelUrls[index], gltf => {
+      const model = gltf.scene;
+      model.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = bounds.getSize(new THREE.Vector3());
+      const scale = 4.67 / Math.max(size.z, .01);
+      model.scale.setScalar(scale);
+      model.position.y = -bounds.min.y * scale;
+      model.traverse(node => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; } });
+      playerCommunityModel = model;
+      scene.add(model);
+      playerCar.visible = false;
+    }, undefined, () => loadPlayerModel(index + 1));
+  };
+  loadPlayerModel(0);
   const trafficCars = [];
   const trafficAssetPaths = ["veiculos/carro.glb","veiculos/carro_eletrico.glb","veiculos/taxi.glb","veiculos/onibus.glb","veiculos/caminhao.glb"];
   const trafficModels = new Map();
@@ -208,9 +231,10 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
 
   function update(player, traffic, steering = 0, braking = false) {
     const px=v(player.x), pz=v(player.y), heading=player.angle;
-    playerCar.position.set(px,0,pz);
-    playerCar.rotation.y = Math.PI/2 - heading;
-    playerCar.rotation.z = Math.max(-.035,Math.min(.035,steering*.025));
+    const activePlayerCar = playerCommunityModel || playerCar;
+    activePlayerCar.position.set(px,0,pz);
+    activePlayerCar.rotation.y = playerCommunityModel ? -Math.PI/2 - heading : Math.PI/2 - heading;
+    activePlayerCar.rotation.z = Math.max(-.035,Math.min(.035,steering*.025));
     traffic.forEach((car,index)=>{
       let model=trafficCars[index];
       const assetPath=trafficAssetPaths[index % trafficAssetPaths.length];
