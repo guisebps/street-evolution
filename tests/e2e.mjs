@@ -24,7 +24,7 @@ try{
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
-  await page.goto("http://127.0.0.1:4173/",{waitUntil:"networkidle"});
+  await page.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>document.querySelector("#game")?.width>0&&document.querySelector("#game")?.height>0);
   test.equal(await page.title(),"Street Evolution");
   test.equal(await page.locator(".control").count(),5);
