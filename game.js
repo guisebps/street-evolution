@@ -322,9 +322,10 @@ function renderPerspective(){
   ctx.lineTo(width,horizon+base+height*.18);ctx.lineTo(0,horizon+base+height*.18);ctx.closePath();
   ctx.fillStyle=color;ctx.fill();
  };
- ridge(-8,112,1.1,"#52675d");
- ridge(20,82,2.4,"#68745c");
- ridge(58,54,.3,"#7d805e");
+ const mountainView=districtAt(player.x,player.y)==="SERRA DA EVOLUÇÃO";
+ ridge(-8,mountainView?210:112,1.1,"#52675d");
+ ridge(20,mountainView?160:82,2.4,"#68745c");
+ ridge(58,mountainView?108:54,.3,"#7d805e");
  // Distant buildings remain in front of the terrain layers.
  ctx.fillStyle="#45544e";
  for(let i=0;i<22;i++){const x=i*width/21-18,hh=14+(i*29%58);ctx.fillRect(x,horizon-hh+20,width/28,hh);}
