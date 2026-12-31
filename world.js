@@ -21,6 +21,27 @@ export const horizontalRoads = [
   {y:2530,width:142,kind:"arterial"}
 ];
 
+
+// Diagonal connectors break the strict grid and create faster, more natural routes.
+export const connectorRoads = [
+  {a:{x:1010,y:390},b:{x:1640,y:930},width:132,kind:"connector"},
+  {a:{x:1010,y:1510},b:{x:1640,y:930},width:118,kind:"street"},
+  {a:{x:1640,y:1510},b:{x:2250,y:930},width:132,kind:"connector"},
+  {a:{x:2250,y:1510},b:{x:2940,y:2110},width:142,kind:"arterial"}
+];
+function segmentTouchesRect(a,b,r,pad=0){
+  const left=r.x-pad,right=r.x+r.w+pad,top=r.y-pad,bottom=r.y+r.h+pad;
+  let t0=0,t1=1,dx=b.x-a.x,dy=b.y-a.y;
+  const clip=(p,q)=>{
+    if(Math.abs(p)<1e-9)return q>=0;
+    const t=q/p;
+    if(p<0){if(t>t1)return false;if(t>t0)t0=t;}
+    else{if(t<t0)return false;if(t<t1)t1=t;}
+    return true;
+  };
+  return clip(-dx,a.x-left)&&clip(dx,right-a.x)&&clip(-dy,a.y-top)&&clip(dy,bottom-a.y)&&t0<=t1;
+}
+
 export const parks = [
   {x:85,y:1080,w:250,h:310,name:"Jardim Central"},
   {x:1220,y:120,w:300,h:190,name:"Praça da Estação"},
@@ -53,6 +74,7 @@ function makeBlocks(){
       else if(district.includes("CENTRO"))type=(out.length%3===0?"tower":"shop");
       else if(district.includes("COMERCIAL"))type="shop";
       if(parks.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y))continue;
+      if(connectorRoads.some(r=>segmentTouchesRect(r.a,r.b,{x,y,w,h},r.width/2+22)))continue;
       out.push({id:`b${out.length}`,x,y,w,h,type,district,seed:out.length});
     }
   }
@@ -64,6 +86,7 @@ export const buildings=makeBlocks();
 export const junctions=[];
 verticalRoads.forEach(v=>horizontalRoads.forEach(h=>junctions.push({x:v.x,y:h.y,id:`${v.x}:${h.y}`})));
 export const roadEdges=[];
+for(const r of connectorRoads)roadEdges.push({a:r.a,b:r.b,length:Math.hypot(r.b.x-r.a.x,r.b.y-r.a.y)});
 for(const v of verticalRoads){
   const ys=horizontalRoads.map(h=>h.y);
   for(let i=0;i<ys.length-1;i++)roadEdges.push({a:{x:v.x,y:ys[i]},b:{x:v.x,y:ys[i+1]},length:ys[i+1]-ys[i]});
@@ -81,8 +104,13 @@ export function neighbors(node){
   return out;
 }
 export function onRoad(x,y){
-  return verticalRoads.some(r=>Math.abs(x-r.x)<=r.width/2) ||
-         horizontalRoads.some(r=>Math.abs(y-r.y)<=r.width/2);
+  if(verticalRoads.some(r=>Math.abs(x-r.x)<=r.width/2))return true;
+  if(horizontalRoads.some(r=>Math.abs(y-r.y)<=r.width/2))return true;
+  return connectorRoads.some(r=>{
+    const dx=r.b.x-r.a.x,dy=r.b.y-r.a.y,len2=dx*dx+dy*dy;
+    const t=Math.max(0,Math.min(1,((x-r.a.x)*dx+(y-r.a.y)*dy)/len2));
+    return Math.hypot(x-(r.a.x+t*dx),y-(r.a.y+t*dy))<=r.width/2;
+  });
 }
 export function buildingAt(x,y,radius=0){
   return buildings.find(b=>x+radius>b.x&&x-radius<b.x+b.w&&y+radius>b.y&&y-radius<b.y+b.h);
