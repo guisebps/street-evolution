@@ -2,7 +2,7 @@
 export const WORLD = { width: 50000, height: 50000 };
 
 export const districts = [
-  { id:"oldtown", name:"CENTRO ANTIGO", x:0, y:0, w:1180, h:980, color:"#34484b" },
+  { id:"oldtown", name:"CENTRO ANTIGO", x:0, y:0, w:1800, h:980, color:"#34484b" },
   { id:"retail", name:"ZONA COMERCIAL", x:1900, y:0, w:1700, h:1000, color:"#3d4942" },
   { id:"residential", name:"BAIRRO RESIDENCIAL", x:0, y:1600, w:1550, h:1200, color:"#2e493b" },
   { id:"industrial", name:"ZONA INDUSTRIAL", x:2150, y:1450, w:1450, h:1350, color:"#49443b" },
@@ -143,33 +143,31 @@ function makeBlocks(){
   const out=[];
   const occupied=[];
   const overlaps=(x,y,w,h,r)=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y;
-  // Build independent urban parcels inside every district instead of relying on
-  // the old rectangular road-grid cells. This keeps the city populated after
-  // the world was expanded and lets irregular streets carve through blocks.
+  // Dense, human-scale urban parcels keep buildings close to the streets.
   for(const d of districts){
     if(d.id==="hills")continue;
-    const stepX=d.id==="industrial"||d.id==="industrialEast"?980:720;
-    const stepY=d.id==="industrial"||d.id==="industrialEast"?820:640;
-    const cols=Math.max(1,Math.floor((d.w-360)/stepX));
-    const rows=Math.max(1,Math.floor((d.h-340)/stepY));
+    const industrial=d.id==="industrial"||d.id==="industrialEast"||d.id==="harbor";
+    const stepX=industrial?178:145;
+    const stepY=industrial?166:142;
+    const cols=Math.max(1,Math.floor((d.w-110)/stepX));
+    const rows=Math.max(1,Math.floor((d.h-110)/stepY));
     for(let ix=0;ix<cols;ix++)for(let iy=0;iy<rows;iy++){
       const seed=out.length+ix*31+iy*17+d.id.length*13;
-      const jitterX=((seed*37)%181)-90,jitterY=((seed*53)%151)-75;
-      const x=d.x+180+ix*stepX+jitterX;
-      const y=d.y+170+iy*stepY+jitterY;
-      const w=Math.min(stepX-150,330+((seed*19)%180));
-      const h=Math.min(stepY-140,260+((seed*29)%170));
-      if(x+w>d.x+d.w-80||y+h>d.y+d.h-80)continue;
+      const jitterX=((seed*37)%49)-24,jitterY=((seed*53)%43)-21;
+      const x=d.x+55+ix*stepX+jitterX;
+      const y=d.y+55+iy*stepY+jitterY;
+      const w=industrial?92+((seed*19)%48):68+((seed*19)%43);
+      const h=industrial?82+((seed*29)%45):62+((seed*29)%42);
+      if(x+w>d.x+d.w-35||y+h>d.y+d.h-35)continue;
       if(verticalRoads.some(r=>x<r.x+r.width/2+55&&x+w>r.x-r.width/2-55))continue;
       if(horizontalRoads.some(r=>y<r.y+r.width/2+55&&y+h>r.y-r.width/2-55))continue;
       if(connectorRoads.some(r=>segmentTouchesRect(r.a,r.b,{x,y,w,h},r.width/2+42)))continue;
       if(parks.some(p=>overlaps(x,y,w,h,p)))continue;
       if(occupied.some(p=>overlaps(x,y,w,h,p)))continue;
       let type="house";
-      if(d.id==="industrial"||d.id==="industrialEast")type="warehouse";
-      else if(d.id==="oldtown")type=seed%4===0?"tower":"shop";
-      else if(d.id==="retail"||d.id==="boulevard")type=seed%3===0?"tower":"shop";
-      else if(d.id==="harbor")type="warehouse";
+      if(industrial)type="warehouse";
+      else if(d.id==="oldtown")type=seed%5===0?"tower":"shop";
+      else if(d.id==="retail"||d.id==="boulevard")type=seed%4===0?"tower":"shop";
       out.push({id:`b${out.length}`,x,y,w,h,type,district:d.name,seed});
       occupied.push({x,y,w,h});
     }
