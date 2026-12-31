@@ -18,7 +18,7 @@ function makeCar(bodyColor, player = false, type = player ? "corolla" : "sedan")
       for (const p of [points[0], points[i], points[i + 1]]) {
         // vehicle3d uses X=width, Y=length (front is negative), Z=height.
         // Convert to Three.js X=width, Y=height, Z=length.
-        positions.push(p[0] / 14, p[2] / 14, -p[1] / 14);
+        positions.push(p[0] / 18.2, p[2] / 20.5, -p[1] / 13.5);
         colors.push(c.r, c.g, c.b);
       }
     }
