@@ -1,5 +1,5 @@
-const CACHE="street-evolution-v8";
-const FILES=["./","./index.html","./style.css","./main.js","./game.js","./world.js","./traffic.js","./driving.js","./vehicle3d.js","./city3d.js","./webgl3d.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg"];
+const CACHE="street-evolution-v9";
+const FILES=["./","./index.html","./style.css","./main.js","./game.js","./world.js","./traffic.js","./driving.js","./vehicle3d.js","./city3d.js","./webgl3d.js","./scene3d.js","./app.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
