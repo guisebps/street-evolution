@@ -81,8 +81,8 @@ test("world bounds keep the complete vehicle footprint inside the map", () => {
 });
 
 test("expanded city adds long arterials and new connected districts", () => {
-  assert.equal(WORLD.width, 4800);
-  assert.equal(WORLD.height, 4000);
+  assert.equal(WORLD.width, 9600);
+  assert.equal(WORLD.height, 8000);
   assert.ok(verticalRoads.length >= 7);
   assert.ok(horizontalRoads.length >= 6);
   assert.ok(connectorRoads.length >= 7);
