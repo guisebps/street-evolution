@@ -72,6 +72,7 @@ test("expanded road network includes motorway, scenic bends and a roundabout", (
   assert.ok(connectorRoads.some(road => road.kind === "motorway"));
   assert.ok(connectorRoads.some(road => road.kind === "scenic"));
   assert.ok(connectorRoads.some(road => road.kind === "mountain"));
+  assert.ok(connectorRoads.some(road => road.kind === "urban"));
   assert.ok(connectorRoads.some(road => road.kind === "roundabout"));
   assert.ok(connectorRoads.filter(road => road.kind === "motorway").length >= 6);
   assert.ok(connectorRoads.filter(road => road.kind === "roundabout").length >= 8);
@@ -116,6 +117,7 @@ test("expanded city adds long arterials and new connected districts", () => {
   assert.ok(districts.some(d => d.name === "ESTRADA NACIONAL"));
   assert.ok(districts.some(d => d.name === "SERRA DA EVOLUÇÃO"));
   assert.ok(connectorRoads.filter(road => road.kind === "mountain").length >= 60);
+  assert.ok(connectorRoads.filter(road => road.kind === "urban").length >= 40);
   assert.ok(districts.some(d => d.name === "PORTO INDUSTRIAL"));
   assert.ok(roadEdges.some(edge => edge.length > 700), "new long routes should support high-speed driving");
 });
