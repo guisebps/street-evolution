@@ -1,0 +1,16 @@
+{
+  "name": "street-evolution",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Street Evolution mobile racing game",
+  "scripts": {
+    "build:web": "rm -rf dist && mkdir -p dist/icons && cp index.html style.css main.js game.js world.js traffic.js manifest.webmanifest sw.js dist/ && cp icons/*.svg dist/icons/"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}
