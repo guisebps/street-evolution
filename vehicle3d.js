@@ -5,14 +5,33 @@ const shade=(hex,f)=>{
 };
 const face=(v,c,layer="body")=>({v,c,layer});
 function prism(x0,x1,y0,y1,z0,z1,color){
- const cut=Math.min((x1-x0)*.16,(y1-y0)*.11);
- const outline=[[x0+cut,y0],[x1-cut,y0],[x1,y0+cut],[x1,y1-cut],[x1-cut,y1],[x0+cut,y1],[x0,y1-cut],[x0,y0+cut]];
- const bottom=outline.map(([x,y])=>[x,y,z0]),top=outline.map(([x,y])=>[x,y,z1]),out=[];
- for(let i=0;i<8;i++){
-  const j=(i+1)%8;
-  out.push(face([bottom[i],bottom[j],top[j],top[i]],shade(color,i%2?.72:.88)));
+ const width=x1-x0,length=y1-y0,cx=(x0+x1)/2;
+ // Twelve-point planform: tapered bumpers, rounded shoulders and fuller doors.
+ const stations=[
+  [y0,.76],[y0+length*.09,.91],[y0+length*.22,.98],
+  [y0+length*.42,1],[y0+length*.68,1],
+  [y0+length*.86,.94],[y1-length*.07,.84],[y1,.72]
+ ];
+ const bottom=[],top=[];
+ for(const [y,factor] of stations){
+  const half=width*.5*factor;
+  bottom.push([cx-half,y,z0],[cx+half,y,z0]);
+  const topHalf=half*.965;
+  top.push([cx-topHalf,y,z1],[cx+topHalf,y,z1]);
  }
- out.push(face(top,shade(color,1.18)),face([...bottom].reverse(),shade(color,.62)));
+ const out=[];
+ for(let i=0;i<stations.length;i++){
+  const j=(i+1)%stations.length;
+  out.push(face([bottom[i*2],bottom[i*2+1],top[i*2+1],top[i*2]],shade(color,.76)));
+  out.push(face([bottom[i*2+1],bottom[j*2+1],top[j*2+1],top[i*2+1]],shade(color,i%2?.83:.94)));
+  out.push(face([bottom[j*2+1],bottom[j*2],top[j*2],top[j*2+1]],shade(color,.7)));
+ }
+ out.push(face(top,shade(color,1.16)),face([...bottom].reverse(),shade(color,.56)));
+ // A narrow shoulder highlight follows the full body length.
+ for(const side of [-1,1]){
+  const points=stations.map(([y,factor])=>[cx+side*width*.5*factor*.98,y,z1-.8]);
+  for(let i=1;i<points.length;i++)out.push(face([points[i-1],[points[i-1][0],points[i-1][1],points[i-1][2]+.65],[points[i][0],points[i][1],points[i][2]+.65],points[i]],shade(color,1.28),"details"));
+ }
  return out;
 }
 function wheel(x,y){
@@ -23,8 +42,11 @@ function wheel(x,y){
   out.push(face([point(x0,outer,a),point(x0,outer,b),point(x1,outer,b),point(x1,outer,a)],i%2?"#101619":"#20282c","wheel"));
   out.push(face([point(x1,inner,a),point(x1,inner,b),point(x1,outer,b),point(x1,outer,a)],"#68747a","wheel"));
   if(i%2===0)out.push(face([point(x1,inner*.65,a),point(x1,inner*.65,b),point(x1,inner,a),point(x1,inner,b)],"#aab4b6","wheel"));
+  if(i%2===0)out.push(face([point(x1,inner*.42,a),point(x1,inner*.42,b),point(x1,inner*.9,b),point(x1,inner*.9,a)],"#d2d9d8","wheel"));
  }
  out.push(face(Array.from({length:12},(_,i)=>point(x0,inner,i*Math.PI/6)),"#68747a","wheel"));
+ out.push(face(Array.from({length:12},(_,i)=>point(x1,inner*.38,i*Math.PI/6)),"#b8c2c4","wheel"));
+ out.push(face(Array.from({length:12},(_,i)=>point(x1,inner*.18,i*Math.PI/6)),"#4b565a","wheel"));
  return out;
 }
 function cabin(p,color){
