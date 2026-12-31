@@ -37,7 +37,8 @@ function collision(x,y){
  return null;
 }
 function update(dt){
- const steer=(input.right?1:0)-(input.left?1:0);\n steeringInput=steer;
+ const steer=(input.right?1:0)-(input.left?1:0);
+ steeringInput=steer;
  // Travão progressivo: trava a marcha para a frente e, parado, passa a marcha-atrás.
  if(input.brake){
   if(player.speed>0)player.speed=Math.max(0,player.speed-310*dt);
