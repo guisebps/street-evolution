@@ -10,6 +10,8 @@ on:
       - 'game.js'
       - 'world.js'
       - 'traffic.js'
+      - 'driving.js'
+      - 'vehicle3d.js'
       - 'manifest.webmanifest'
       - 'icons/**'
       - 'package.json'
