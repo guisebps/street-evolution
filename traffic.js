@@ -7,7 +7,11 @@ export function createTraffic(count=18){
   return Array.from({length:count},(_,i)=>{
     const start=starts[i%starts.length],options=neighbors(start);
     const next=options[Math.floor(Math.random()*options.length)]||junctions[0];
-    return {x:start.x,y:start.y,from:start,to:next,angle:Math.atan2(next.y-start.y,next.x-start.x),
+    // Spawn along the road instead of stacking every NPC directly on a junction.
+    const progress=.16+((i*.173)% .66);
+    const x=start.x+(next.x-start.x)*progress;
+    const y=start.y+(next.y-start.y)*progress;
+    return {x,y,from:start,to:next,angle:Math.atan2(next.y-start.y,next.x-start.x),
       speed:rand(52,88),currentSpeed:0,color:COLORS[i%COLORS.length],modelType:MODELS[i%MODELS.length],wait:rand(0,1.2),length:24,width:13,routeSeed:i};
   });
 }
