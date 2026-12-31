@@ -147,17 +147,17 @@ function makeBlocks(){
   for(const d of districts){
     if(d.id==="hills")continue;
     const industrial=d.id==="industrial"||d.id==="industrialEast"||d.id==="harbor";
-    const stepX=industrial?178:145;
-    const stepY=industrial?166:142;
+    const stepX=industrial?118:90;
+    const stepY=industrial?112:100;
     const cols=Math.max(1,Math.floor((d.w-110)/stepX));
     const rows=Math.max(1,Math.floor((d.h-110)/stepY));
     for(let ix=0;ix<cols;ix++)for(let iy=0;iy<rows;iy++){
       const seed=out.length+ix*31+iy*17+d.id.length*13;
-      const jitterX=((seed*37)%49)-24,jitterY=((seed*53)%43)-21;
-      const x=d.x+55+ix*stepX+jitterX;
-      const y=d.y+55+iy*stepY+jitterY;
-      const w=industrial?92+((seed*19)%48):68+((seed*19)%43);
-      const h=industrial?82+((seed*29)%45):62+((seed*29)%42);
+      const jitterX=((seed*37)%17)-8,jitterY=((seed*53)%17)-8;
+      const x=d.x+50+ix*stepX+jitterX;
+      const y=d.y+50+iy*stepY+jitterY;
+      const w=industrial?48+((seed*19)%25):36+((seed*19)%19);
+      const h=industrial?45+((seed*29)%22):38+((seed*29)%19);
       if(x+w>d.x+d.w-35||y+h>d.y+d.h-35)continue;
       if(verticalRoads.some(r=>x<r.x+r.width/2+55&&x+w>r.x-r.width/2-55))continue;
       if(horizontalRoads.some(r=>y<r.y+r.width/2+55&&y+h>r.y-r.width/2-55))continue;
