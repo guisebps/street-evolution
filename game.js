@@ -102,7 +102,7 @@ function update(dt){
  const displayedSpeed=speedKmh(Math.hypot(player.vx,player.vy));
  $("speed").textContent=displayedSpeed;
  const magnitude=displayedSpeed;
- const gear=player.speed< -2?"R":magnitude<4?"N":magnitude<60?"1":magnitude<115?"2":magnitude<175?"3":magnitude<235?"4":"5";
+ const gear=player.speed< -2?"R":magnitude<4?"N":magnitude<40?"1":magnitude<75?"2":magnitude<110?"3":magnitude<140?"4":"5";
  $("gear").textContent=gear+" · "+(gear==="R"?"MARCHA-ATRÁS":gear==="N"?"NEUTRO":"MUDANÇA");
  $("damageValue").textContent=Math.round(player.damage)+"%";
  $("damageBar").style.width=player.damage+"%";
