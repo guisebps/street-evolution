@@ -2,6 +2,7 @@ import {WORLD,districts,districtAt,verticalRoads,horizontalRoads,connectorRoads,
 import {createTraffic,updateTraffic} from "./traffic.js";
 import {updateVehicleMotion,speedKmh} from "./driving.js";
 import {drawVehicleMesh} from "./vehicle3d.js";
+import {drawWebGLVehicle} from "./webgl3d.js";
 import {drawRooftopDetails} from "./city3d.js";
 
 const $=id=>document.getElementById(id);
@@ -390,9 +391,11 @@ function renderPerspective(){
  // Full player vehicle mesh: a 1998 Corolla XLi-inspired sedan.
  const playerScreen={x:width*.5,y:height*.815};
  const playerScale=Math.min(width*.0055,height*.008,2.0);
- drawVehicleMesh(ctx,{modelType:"corolla",color:"#9b303b"},playerScreen,playerScale,
-  clamp(steeringInput*.10+player.yawRate*.06,-.2,.2),
-  {type:"corolla",steering:steeringInput,brake:input.brake,perspective:.0018});
+ const playerAngle=clamp(steeringInput*.10+player.yawRate*.06,-.2,.2);
+ const playerOptions={type:"corolla",steering:steeringInput,brake:input.brake,perspective:.0018};
+ if(!drawWebGLVehicle(ctx,{modelType:"corolla",color:"#9b303b"},playerScreen,playerScale,playerAngle,playerOptions)){
+  drawVehicleMesh(ctx,{modelType:"corolla",color:"#9b303b"},playerScreen,playerScale,playerAngle,playerOptions);
+ }
  // Subtle road-side vignette focuses attention on the vanishing point.
  const vignette=ctx.createLinearGradient(0,0,width,0);vignette.addColorStop(0,"#0a111b88");vignette.addColorStop(.2,"#0a111b00");vignette.addColorStop(.8,"#0a111b00");vignette.addColorStop(1,"#0a111b88");
  ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
