@@ -57,6 +57,9 @@ jobs:
           curl --fail --location --retry 3 https://models.vinish.dev/city-kit/street-light.glb -o assets/city/street-light.glb
           curl --fail --location --retry 3 https://models.vinish.dev/city-kit/traffic-signal.glb -o assets/city/traffic-signal.glb
           curl --fail --location --retry 3 https://models.vinish.dev/city-kit/fire-hydrant.glb -o assets/city/fire-hydrant.glb
+          for asset in assets/vehicles/*.glb assets/city/*.glb; do
+            test "$(head -c 4 "$asset")" = "glTF" || { echo "Invalid GLB: $asset"; exit 1; }
+          done
       - name: Build web assets
         run: npm run build:web
       - name: Add Android platform
