@@ -160,8 +160,8 @@ function makeBlocks(){
       const w=Math.min(stepX-150,330+((seed*19)%180));
       const h=Math.min(stepY-140,260+((seed*29)%170));
       if(x+w>d.x+d.w-80||y+h>d.y+d.h-80)continue;
-      if(verticalRoads.some(r=>Math.abs((x+w/2)-r.x)<r.width/2+55))continue;
-      if(horizontalRoads.some(r=>Math.abs((y+h/2)-r.y)<r.width/2+55))continue;
+      if(verticalRoads.some(r=>x<r.x+r.width/2+55&&x+w>r.x-r.width/2-55))continue;
+      if(horizontalRoads.some(r=>y<r.y+r.width/2+55&&y+h>r.y-r.width/2-55))continue;
       if(connectorRoads.some(r=>segmentTouchesRect(r.a,r.b,{x,y,w,h},r.width/2+42)))continue;
       if(parks.some(p=>overlaps(x,y,w,h,p)))continue;
       if(occupied.some(p=>overlaps(x,y,w,h,p)))continue;
