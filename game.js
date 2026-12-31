@@ -347,9 +347,11 @@ function renderPerspective(){
  visibleBuildings.sort((a,b)=>b.depth-a.depth);
  for(const item of visibleBuildings){
   const b=item.b,base=[{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}];
-  const height3d=b.type==="tower"?205:b.type==="warehouse"?112:b.type==="shop"?148:120;
+  const heightBase=b.type==="tower"?205:b.type==="warehouse"?112:b.type==="shop"?148:120;
+  const height3d=heightBase+((b.seed||0)%5)*9;
   const bottom=base.map(v=>({...v,z:0})),top=base.map(v=>({...v,z:height3d}));
-  const tint=b.type==="warehouse"?"#77766d":b.type==="tower"?"#607175":b.type==="shop"?"#9a795d":"#74806d";
+  const palettes=b.type==="warehouse"?["#77766d","#817c70","#6f7770"]:b.type==="tower"?["#607175","#6b7880","#66766d"]:b.type==="shop"?["#9a795d","#a17d68","#8e876c"]:["#74806d","#7c806f","#6e8279"];
+  const tint=palettes[Math.abs(b.seed||0)%palettes.length];
   const bp=bottom.map(v=>perspectiveProject(v.x,v.y,v.z)),tp=top.map(v=>perspectiveProject(v.x,v.y,v.z));
   if(bp.every(Boolean)&&tp.every(Boolean)){
    ctx.beginPath();ctx.moveTo(bp[0].x,bp[0].y);ctx.lineTo(bp[1].x,bp[1].y);ctx.lineTo(tp[1].x,tp[1].y);ctx.lineTo(tp[0].x,tp[0].y);ctx.closePath();ctx.fillStyle="#253033";ctx.fill();
