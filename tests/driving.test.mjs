@@ -11,7 +11,7 @@ test("coordinate scale converts world velocity to real km/h",()=>{
  assert.equal(speedKmh(-100),36);
 });
 
-test("acceleration is gradual and corresponds to 3 m/s²",()=>{
+test("acceleration is gradual and corresponds to a progressive 1.2 m/s²",()=>{
  const p=car();
  updateVehicleMotion(p,controls({accelerate:true}),1);
  assert.equal(p.speed,12);
