@@ -310,7 +310,9 @@ function renderPerspective(){
  for(const r of verticalRoads)roadStrip({x:r.x,y:0},{x:r.x,y:WORLD.height},r.width,r.kind);
  for(const r of horizontalRoads)roadStrip({x:0,y:r.y},{x:WORLD.width,y:r.y},r.width,r.kind);
  for(const r of connectorRoads)roadStrip(r.a,r.b,r.width,r.kind);
- // Parks and trees add scale and recognizable landmarks beside the road network.\n for(const park of parks)drawProjectedPark(park);\n // Event barriers are drawn as projected warning boards across their closed street.
+ // Parks and trees add scale and recognizable landmarks beside the road network.
+ for(const park of parks)drawProjectedPark(park);
+ // Event barriers are drawn as projected warning boards across their closed street.
  for(const b of barriers)projectedQuad([{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}],"#d94e42","#f4d9a0",3);
  const visibleTraffic=traffic.map(car=>({car,projection:perspectiveProject(car.x,car.y,0)})).filter(item=>item.projection).sort((a,b)=>b.projection.depth-a.projection.depth);
  for(const item of visibleTraffic)drawPerspectiveVehicle(item.car,false);
