@@ -1,5 +1,6 @@
 name: Validate game
 on:
+  workflow_dispatch:
   push:
     branches: [main, feature/three-dimensional-rendering]
   pull_request:
