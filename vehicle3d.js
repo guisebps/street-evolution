@@ -32,6 +32,13 @@ function cabin(p,color){
  const lf=[-topX,rf,roof],rfp=[topX,rf,roof],lr=[-topX,rr,roof],rrp=[topX,rr,roof];
  const bl=[-x,yf,z],br=[x,yf,z],rl=[-x,yr,z],rrb=[x,yr,z];
  out.push(face([lf,rfp,rrp,lr],shade(color,1.34),"cabin"));
+ // Upper glazing is visible from the elevated chase camera (front and rear glass).
+ const glassInset=topX*.78;
+ const split=rf+(rr-rf)*.53;
+ out.push(face([[-glassInset,rf+2,roof+.28],[glassInset,rf+2,roof+.28],[glassInset*.94,split-1,roof+.28],[-glassInset*.94,split-1,roof+.28]],"#244653","glass"));
+ out.push(face([[-glassInset*.94,split+1,roof+.28],[glassInset*.94,split+1,roof+.28],[glassInset,rr-2,roof+.28],[-glassInset,rr-2,roof+.28]],"#1b303a","glass"));
+ // Narrow painted roof spine separates the two windscreen panes.
+ out.push(face([[-topX*.12,rf+2,roof+.42],[topX*.12,rf+2,roof+.42],[topX*.12,rr-2,roof+.42],[-topX*.12,rr-2,roof+.42]],shade(color,1.18),"details"));
  out.push(face([bl,lf,lr,rl],shade(color,.72),"cabin"));
  out.push(face([br,rrb,rrp,rfp],shade(color,.82),"cabin"));
  // Front and rear windscreens are separate dark glass planes.
