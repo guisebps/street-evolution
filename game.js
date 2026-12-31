@@ -9,7 +9,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:1010,y:930},cameraZoom=1,cameraHeading=Math.PI/2;
 const input={left:false,right:false,accelerate:false,brake:false,drift:false};
 const player={x:1010,y:930,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
-const traffic=createTraffic(14);
+const traffic=createTraffic(32);
 let race=null,mode="free",barriers=[],toastTimer=0,steeringInput=0;
 function resize(){
  dpr=Math.min(devicePixelRatio||1,2);width=innerWidth;height=innerHeight;
@@ -97,8 +97,9 @@ function update(dt){
  const targetZoom=1.08-clamp(Math.abs(player.speed)/900,0,.2);
  cameraZoom+=(targetZoom-cameraZoom)*(1-Math.exp(-dt*2.2));
  $("district").textContent="CIDADE 01 · "+districtAt(player.x,player.y);
- $("speed").textContent=Math.round(Math.abs(player.speed));
- const magnitude=Math.abs(player.speed);
+ const displayedSpeed=Math.round(Math.abs(player.speed)*0.72);
+ $("speed").textContent=displayedSpeed;
+ const magnitude=displayedSpeed;
  const gear=player.speed< -2?"R":magnitude<4?"N":magnitude<60?"1":magnitude<115?"2":magnitude<175?"3":magnitude<235?"4":"5";
  $("gear").textContent=gear+" · "+(gear==="R"?"MARCHA-ATRÁS":gear==="N"?"NEUTRO":"MUDANÇA");
  $("damageValue").textContent=Math.round(player.damage)+"%";
@@ -137,8 +138,8 @@ function drawVehicle(c,x,y,angle,color,playerCar=false,steering=0,damage=0){
 function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true){
  worldTransform(c,offsetX,offsetY,scale);
  c.fillStyle="#2d4638";c.fillRect(0,0,WORLD.width,WORLD.height);
- const zoneColors=["#34484b","#3d4942","#2e493b","#49443b","#34494b","#35433d"];
- const zones=[{x:0,y:0,w:1180,h:980},{x:1900,y:0,w:1700,h:1000},{x:0,y:1600,w:1550,h:1200},{x:2150,y:1450,w:1450,h:1350},{x:1150,y:1000,w:1050,h:650},{x:2800,y:1000,w:800,h:450}];
+ const zoneColors=["#34484b","#3d4942","#2e493b","#49443b","#34494b","#35433d","#4a5148","#3a5142","#39483d","#4b463d"];
+ const zones=[{x:0,y:0,w:1180,h:980},{x:1900,y:0,w:1700,h:1000},{x:0,y:1600,w:1550,h:1200},{x:2150,y:1450,w:1450,h:1350},{x:1150,y:1000,w:1050,h:650},{x:2800,y:1000,w:800,h:450},{x:3600,y:0,w:1200,h:1550},{x:3600,y:1550,w:1200,h:1250},{x:1550,y:2800,w:2050,h:1200},{x:3600,y:2800,w:1200,h:1200}];
  zones.forEach((z,i)=>{c.fillStyle=zoneColors[i];c.fillRect(z.x,z.y,z.w,z.h)});
  // Road surfaces, sidewalks, lane markings and junction crosswalks.
  for(const r of verticalRoads){
