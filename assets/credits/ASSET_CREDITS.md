@@ -22,7 +22,7 @@ The following models are by vinish.dev and released under Creative Commons Attri
 
 Source: https://vinish.dev/free-3d-models/city-kit
 
-Attribution: "City Kit models" by vinish.dev (https://vinish.dev/free-3d-models/city-kit), CC BY 4.0.
+Attribution: "City Kit models" by vinish.dev (https://vinish.dev/free-3d-models/city-kit), CC BY 4.0. Models are positioned, scaled, rotated and instanced in the game scene.
 
 ## Community low-poly vehicle pack
 
@@ -30,7 +30,7 @@ The following 12 models are by vinish.dev and released under Creative Commons At
 
 Source: https://vinish.dev/free-3d-models/low-poly-cars
 
-Attribution: "Low Poly Car models" by vinish.dev (https://vinish.dev/free-3d-models/low-poly-cars), CC BY 4.0.
+Attribution: "Low Poly Car models" by vinish.dev (https://vinish.dev/free-3d-models/low-poly-cars), CC BY 4.0. The body paint is recoloured in-game; models are scaled, oriented and instanced for traffic.
 
 ## Player hero vehicle
 
