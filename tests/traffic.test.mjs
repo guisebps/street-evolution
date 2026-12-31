@@ -39,7 +39,7 @@ test("generated NPCs spawn along roads instead of stacked on junctions",()=>{
 test("NPC spawn positions keep a safe minimum gap",()=>{
   const cars=createTraffic(32);
   for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)
-    assert.ok(Math.hypot(cars[i].x-cars[j].x,cars[i].y-cars[j].y)>=47,
+    assert.ok(Math.hypot(cars[i].x-cars[j].x,cars[i].y-cars[j].y) >=47,
       "NPCs should not spawn on top of each other");
 });
 
