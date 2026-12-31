@@ -1,8 +1,6 @@
 import {WORLD,districts,districtAt,verticalRoads,horizontalRoads,connectorRoads,buildings,parks,circleIntersectsRect,isWithinWorld} from "./world.js";
 import {createTraffic,updateTraffic} from "./traffic.js";
 import {updateVehicleMotion,speedKmh} from "./driving.js";
-import {drawVehicleMesh} from "./vehicle3d.js";
-import {drawWebGLVehicle} from "./webgl3d.js";
 import {createStreetScene} from "./scene3d.js";
 import {drawRooftopDetails} from "./city3d.js";
 
@@ -363,13 +361,6 @@ function drawStreetFurniture(){
 function renderPerspective(){
   ctx.clearRect(0,0,width,height);
   world3d.update(player,traffic,steeringInput,input.brake);
-  const playerScreen={x:width*.5,y:height*.815};
-  const playerScale=Math.min(width*.0055,height*.008,2.0);
-  const playerAngle=clamp(steeringInput*.10+player.yawRate*.06,-.2,.2);
-  const playerOptions={type:"corolla",steering:steeringInput,brake:input.brake,perspective:.0018};
-  if(!drawWebGLVehicle(ctx,{modelType:"corolla",color:"#9b303b"},playerScreen,playerScale,playerAngle,playerOptions)){
-    drawVehicleMesh(ctx,{modelType:"corolla",color:"#9b303b"},playerScreen,playerScale,playerAngle,playerOptions);
-  }
 }
 function render(){
  ctx.clearRect(0,0,width,height);renderPerspective();
