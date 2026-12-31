@@ -44,7 +44,7 @@ function buildCity(){
   // One instanced draw call for the whole building population.
   const geometry=new THREE.BoxGeometry(1,1,1);
   const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,vertexColors:true});
-  cityBuildingTargets=buildings.filter((b,i)=>b.type==="shop"&&i%11===0).slice(0,12);
+  cityBuildingTargets=window.__STREET_HAS_CITY_ASSETS__?buildings.filter((b,i)=>b.type==="shop"&&i%11===0).slice(0,12):[];
   const heroSet=new Set(cityBuildingTargets);
   const blocks=new THREE.InstancedMesh(geometry,material,buildings.length);
   const dummy=new THREE.Object3D();
