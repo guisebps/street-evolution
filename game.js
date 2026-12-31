@@ -2,6 +2,7 @@ import {WORLD,districts,districtAt,verticalRoads,horizontalRoads,connectorRoads,
 import {createTraffic,updateTraffic} from "./traffic.js";
 import {updateVehicleMotion,speedKmh} from "./driving.js";
 import {drawVehicleMesh} from "./vehicle3d.js";
+import {drawRooftopDetails} from "./city3d.js";
 
 const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d"),mini=$("miniMap"),mctx=mini.getContext("2d"),full=$("fullMap"),fctx=full.getContext("2d");
@@ -370,6 +371,7 @@ function renderPerspective(){
    // Rooftop parapet and a small sign break up otherwise flat building tops.
    const roofEdge=bottom.map(v=>({...v,z:height3d+3}));
    projectedQuad(roofEdge,"#59645e","#d1c5a366",1.2);
+   drawRooftopDetails(ctx,b,projectedQuad);
    if(b.type==="shop"&&b.w>130){
     const signX=b.x+b.w*.5,signY=b.y+b.h*.08;
     projectedQuad([{x:signX-22,y:signY,z:height3d*.72},{x:signX+22,y:signY,z:height3d*.72},{x:signX+22,y:signY,z:height3d*.9},{x:signX-22,y:signY,z:height3d*.9}],"#c18a56","#473d32",1);
