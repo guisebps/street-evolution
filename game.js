@@ -389,12 +389,13 @@ function renderPerspective(){
 function render(){
  ctx.clearRect(0,0,width,height);renderPerspective();
  const miniScale=Math.min(300/WORLD.width,240/WORLD.height);
- mctx.clearRect(0,0,300,240);drawCity(mctx,0,0,miniScale,false,true);
+ const miniOffsetX=(300-WORLD.width*miniScale)/2;
+ mctx.clearRect(0,0,300,240);drawCity(mctx,miniOffsetX,0,miniScale,false,true);
  // Player marker points in the direction of travel; a frame shows the camera area.
- mctx.save();mctx.translate(player.x*miniScale,player.y*miniScale);mctx.rotate(player.angle);
+ mctx.save();mctx.translate(miniOffsetX+player.x*miniScale,player.y*miniScale);mctx.rotate(player.angle);
  mctx.fillStyle="#ffe18a";mctx.strokeStyle="#101820";mctx.lineWidth=2;mctx.beginPath();mctx.moveTo(8,0);mctx.lineTo(-5,-5);mctx.lineTo(-5,5);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();
  const viewW=Math.min(300,width*miniScale),viewH=Math.min(240,height*miniScale);
- mctx.strokeStyle="#ffffffaa";mctx.lineWidth=1.5;mctx.strokeRect(clamp(camera.x*miniScale-viewW/2,0,300-viewW),clamp(camera.y*miniScale-viewH/2,0,240-viewH),viewW,viewH);
+ mctx.strokeStyle="#ffffffaa";mctx.lineWidth=1.5;mctx.strokeRect(clamp(miniOffsetX+camera.x*miniScale-viewW/2,miniOffsetX,miniOffsetX+WORLD.width*miniScale-viewW),clamp(camera.y*miniScale-viewH/2,0,240-viewH),viewW,viewH);
 }
 function drawFullMap(){
  const r=full.getBoundingClientRect();if(!r.width)return;
