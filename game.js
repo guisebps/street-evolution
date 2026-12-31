@@ -285,9 +285,22 @@ function renderPerspective(){
  ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
  const horizon=height*.365;
  ctx.fillStyle="#405b43";ctx.fillRect(0,horizon,width,height-horizon);
- // Distant skyline gives the road a visible vanishing point.
- ctx.fillStyle="#52645d";
- for(let i=0;i<18;i++){const x=i*width/17-20,hh=18+(i*37%55);ctx.fillRect(x,horizon-hh,width/22,hh);}
+ // Three layered terrain ridges create an actual depth silhouette at the horizon.
+ const ridge=(base,amp,phase,color)=>{
+  ctx.beginPath();ctx.moveTo(0,horizon+base);
+  for(let x=0;x<=width+12;x+=12){
+   const y=horizon+base-amp*(.48+.28*Math.sin(x*.009+phase)+.16*Math.sin(x*.021+phase*1.7)+.08*Math.cos(x*.037));
+   ctx.lineTo(x,y);
+  }
+  ctx.lineTo(width,horizon+base+height*.18);ctx.lineTo(0,horizon+base+height*.18);ctx.closePath();
+  ctx.fillStyle=color;ctx.fill();
+ };
+ ridge(-8,112,1.1,"#52675d");
+ ridge(20,82,2.4,"#68745c");
+ ridge(58,54,.3,"#7d805e");
+ // Distant buildings remain in front of the terrain layers.
+ ctx.fillStyle="#45544e";
+ for(let i=0;i<22;i++){const x=i*width/21-18,hh=14+(i*29%58);ctx.fillRect(x,horizon-hh+20,width/28,hh);}
  // Ground blocks and buildings are projected into the same chase-camera space.
  const visibleBuildings=[];
  for(const b of buildings){
