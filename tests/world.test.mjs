@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   WORLD, districts, verticalRoads, horizontalRoads, connectorRoads,
   junctions, roadEdges, buildings, parks, districtAt, onRoad,
-  circleIntersectsRect, isWithinWorld
+  circleIntersectsRect, isWithinWorld, buildingAt
 } from "../world.js";
 
 test("world dimensions and districts are valid", () => {
@@ -156,4 +156,10 @@ test("generated building footprints never intrude into road corridors",()=>{
       assert.equal(overlaps,false,`${b.id} intrudes into a horizontal road`);
     }
   }
+});
+
+test("initial player spawn is on a clear downtown road",()=>{
+  const x=2020*(WORLD.width/9600),y=960*(WORLD.height/8000);
+  assert.equal(onRoad(x,y),true);
+  assert.equal(buildingAt(x,y,18),undefined);
 });
