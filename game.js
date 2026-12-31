@@ -7,7 +7,7 @@ const canvas=$("game"),ctx=canvas.getContext("2d"),mini=$("miniMap"),mctx=mini.g
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:1010,y:930},cameraZoom=1;
 const input={left:false,right:false,accelerate:false,brake:false,drift:false};
-const player={x:1010,y:930,angle:Math.PI/2,speed:0,vx:0,vy:0,damage:0,driftScore:0};
+const player={x:1010,y:930,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
 const traffic=createTraffic(14);
 let race=null,mode="free",barriers=[],toastTimer=0,steeringInput=0;
 function resize(){
@@ -43,12 +43,12 @@ function update(dt){
  let impact=collision(nx,player.y);
  if(impact){
   // Off-centre contact adds a small yaw impulse instead of a perfectly flat bounce.
-  player.angle+=clamp(player.vy/220,-.18,.18);
+  player.yawRate+=clamp(player.vy/220,-.18,.18)*2.5;
   nx=player.x;player.vx*=-.24;player.speed*=.78;
  }
  const sideImpact=collision(nx,ny);
  if(sideImpact){
-  player.angle-=clamp(player.vx/220,-.18,.18);
+  player.yawRate-=clamp(player.vx/220,-.18,.18)*2.5;
   ny=player.y;player.vy*=-.24;player.speed*=.78;impact=impact||sideImpact;
  }
  if(impact){player.damage=clamp(player.damage+Math.max(1,Math.abs(player.speed)*.025),0,100);say("Impacto: "+impact);}
@@ -63,7 +63,7 @@ function update(dt){
    player.vx=player.vx*.48+nx*34;player.vy=player.vy*.48+ny*34;
    const headingX=Math.cos(player.angle),headingY=Math.sin(player.angle);
    const impactSide=headingX*ny-headingY*nx;
-   player.angle+=clamp(impactSide*.16,-.16,.16);
+   player.yawRate+=clamp(impactSide*.16,-.16,.16)*3;
    player.speed*=.72;player.damage=clamp(player.damage+2.5,0,100);
    if(!player.lastTrafficHit||performance.now()-player.lastTrafficHit>900){say("Colisão com trânsito!");player.lastTrafficHit=performance.now();}
   }
