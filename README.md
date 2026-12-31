@@ -1,37 +1,34 @@
 # Street Evolution
 
-Protótipo mobile-first de um jogo de corridas e exploração urbana. O site GitHub Pages é, nesta fase, um ambiente de teste; o objetivo de produto é uma aplicação Android instalável, empacotada com os recursos do jogo e sem depender do browser.
+Protótipo mobile-first de um jogo de corridas e exploração urbana. O GitHub Pages é o ambiente de teste; o objetivo de produto é uma aplicação Android instalável, empacotada com os recursos do jogo e sem depender do browser.
 
-## Teste de desenvolvimento
-- URL de teste: https://guisebps.github.io/street-evolution/
-- O jogo usa HTML, CSS, JavaScript ES modules e Canvas.
-- No Android, o modo de ecrã inteiro/PWA depende do suporte do navegador e dos critérios de instalação.
-- A versão final Android será empacotada como aplicação nativa através de Capacitor, com APK para instalação e AAB para distribuição.
+## Testar já
+- **Versão de teste:** https://guisebps.github.io/street-evolution/
+- Abre no telemóvel Android/Chrome e experimenta os controlos tácteis.
+- O mapa abre pelo botão **MAPA**; a corrida normal e o evento boss são protótipos de teste.
+- Esta versão web não é ainda a versão final nem representa uma validação num dispositivo Android físico.
 
-## Estrutura atual
-- `index.html`: interface e canvas.
-- `style.css`: estilos e controlos tácteis.
-- `main.js`: ponto de entrada e registo do service worker.
+## Android
+- O workflow de compilação gera um APK de debug em cada alteração aos módulos principais.
+- Último APK compilado: artefacto `street-evolution-debug-apk` no workflow [Build Android APK](https://github.com/guisebps/street-evolution/actions/workflows/build-android.yml).
+- O APK de debug destina-se a testes. A distribuição final exigirá uma build de release assinada e validação em dispositivos reais.
+
+## Estrutura
+- `index.html`, `style.css`: interface e controlos.
+- `main.js`: arranque e service worker.
 - `game.js`: renderização, jogador, colisões, câmara, corridas e interface.
 - `world.js`: mapa, bairros, estradas, edifícios, parques e grafo de cruzamentos.
 - `traffic.js`: NPCs e circulação entre cruzamentos.
-- `manifest.webmanifest`, `sw.js`, `icons/`: suporte de instalação web e cache offline para testes.
+- `driving.js`: movimento, direção, travagem e marcha-atrás.
+- `vehicle3d.js`: modelos low-poly procedurais desenhados em Canvas (ainda não são modelos 3D GLB/WebGL).
 
-## Estado atual do protótipo
-- Mundo lógico de 3600 × 2800 unidades.
-- Seis áreas identificáveis, rede de avenidas e ruas.
-- Edifícios, parques, passeios, marcações de estrada e passadeiras.
-- NPCs com rotas entre cruzamentos.
-- Limites do mundo e colisões básicas com edifícios.
-- Corridas normais com checkpoints e trânsito ativo.
-- Evento boss com barreiras temporárias.
-- Mini-mapa e mapa completo.
+## Estado atual
+- Mundo lógico de 4800 × 4000 unidades, com dez zonas identificadas.
+- Avenidas, ruas e ligações diagonais, edifícios e parques.
+- Trânsito NPC e mapa/minimapa.
+- Câmara traseira pseudo-3D, veículos low-poly e controlos tácteis.
+- Corridas normais com checkpoints e evento boss experimental.
+- Física arcade provisória; colisões e apresentação visual ainda precisam de iteração.
 
-## Próximas etapas
-1. Validar o arranque e corrigir erros de execução.
-2. Melhorar o desenho da cidade e a simulação de trânsito.
-3. Implementar a câmara traseira pseudo-3D e melhorar a física de condução.
-4. Integrar progressão, garagem e atividades.
-5. Empacotar e testar a aplicação Android (APK/AAB).
-
-A física de colisão atual é provisória e não deve ser tratada como física final.
+## Validação
+O GitHub Actions executa verificações de sintaxe, testes unitários de mundo/trânsito/condução/modelos e um teste Playwright em viewport móvel que verifica arranque, mapa, controlos e erros JavaScript. O screenshot desse teste é um teste de browser automatizado, não uma captura de um telemóvel físico.
