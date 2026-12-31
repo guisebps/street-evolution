@@ -66,6 +66,21 @@ test("generated buildings stay inside the world and clear parks", () => {
 });
 
 
+
+test("expanded road network includes motorway, scenic bends and a roundabout", () => {
+  assert.ok(connectorRoads.some(road => road.kind === "motorway"));
+  assert.ok(connectorRoads.some(road => road.kind === "scenic"));
+  assert.ok(connectorRoads.some(road => road.kind === "roundabout"));
+  assert.ok(connectorRoads.filter(road => road.kind === "motorway").length >= 6);
+  assert.ok(connectorRoads.filter(road => road.kind === "roundabout").length >= 8);
+});
+
+test("map expansion preserves realistic road widths", () => {
+  assert.equal(verticalRoads[0].width, 118);
+  assert.equal(horizontalRoads[0].width, 118);
+  assert.ok(connectorRoads.find(road => road.kind === "motorway").width > 200);
+});
+
 test("vehicle footprint detects rectangle corners without square false positives", () => {
   const obstacle={x:100,y:100,w:40,h:40};
   assert.equal(circleIntersectsRect(90,90,14,obstacle),false);
