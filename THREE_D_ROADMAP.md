@@ -3,7 +3,13 @@
 ## Estado da implementação
 O jogo atual é mobile-first, Canvas 2D com projeção pseudo-3D, JavaScript ES modules e Capacitor Android. A condução, colisões, trânsito, corridas, mapa e HUD existentes devem manter-se operacionais durante a migração.
 
-### Etapa gratuita inicial (em curso)
+### Etapa gratuita inicial (concluída)
+- Criado `webgl3d.js`, um renderer WebGL híbrido que reutiliza a malha low-poly existente do Corolla e rasteriza os triângulos no GPU.
+- O Corolla do jogador passa a usar WebGL quando disponível; o renderizador Canvas 2D original mantém-se como fallback automático se o contexto WebGL não estiver disponível.
+- O renderer foi incluído no build web, na cache offline e nos workflows de validação/Android.
+- Adicionados testes para triangulação, projeção com direção e canais de cor da geometria WebGL.
+
+### Etapa gratuita inicial (histórico)
 - Adicionado `city3d.js`, com detalhes procedurais de cobertura (unidades AVAC/ventilação e antenas) desenhados na projeção existente.
 - Integrado no renderizador da cidade sem dependências externas, sem subscrições e sem alterar física, tráfego ou corridas.
 - O módulo foi incluído no `build:web` para também seguir para a distribuição Android.
