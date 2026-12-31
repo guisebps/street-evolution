@@ -345,7 +345,7 @@ function renderPerspective(){
  visibleBuildings.sort((a,b)=>b.depth-a.depth);
  for(const item of visibleBuildings){
   const b=item.b,base=[{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}];
-  const height3d=b.type==="tower"?125:b.type==="warehouse"?72:88;
+  const height3d=b.type==="tower"?205:b.type==="warehouse"?112:b.type==="shop"?148:120;
   const bottom=base.map(v=>({...v,z:0})),top=base.map(v=>({...v,z:height3d}));
   const tint=b.type==="warehouse"?"#77766d":b.type==="tower"?"#607175":b.type==="shop"?"#9a795d":"#74806d";
   const bp=bottom.map(v=>perspectiveProject(v.x,v.y,v.z)),tp=top.map(v=>perspectiveProject(v.x,v.y,v.z));
@@ -354,7 +354,7 @@ function renderPerspective(){
    ctx.beginPath();ctx.moveTo(bp[1].x,bp[1].y);ctx.lineTo(bp[2].x,bp[2].y);ctx.lineTo(tp[2].x,tp[2].y);ctx.lineTo(tp[1].x,tp[1].y);ctx.closePath();ctx.fillStyle="#303c3d";ctx.fill();
    ctx.beginPath();for(let i=0;i<4;i++){const p=tp[i];if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}ctx.closePath();ctx.fillStyle=tint;ctx.fill();
    // Repeated facade windows give the city readable architectural scale.
-   const rows=b.type==="warehouse"?2:Math.max(2,Math.min(4,Math.floor(height3d/27)));
+   const rows=b.type==="warehouse"?2:Math.max(3,Math.min(6,Math.floor(height3d/25)));
    const cols=b.type==="warehouse"?5:Math.max(2,Math.min(5,Math.floor(b.w/48)));
    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
     const u=(col+1)/(cols+1),v=(row+1)/(rows+1);
