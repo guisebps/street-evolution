@@ -4,7 +4,7 @@ import {readFile,mkdir} from "node:fs/promises";
 import {extname,join,normalize} from "node:path";
 import {chromium} from "playwright";
 
-const root=process.cwd();
+const root=join(process.cwd(),"dist");
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".webmanifest":"application/manifest+json"};
 const server=createServer(async(req,res)=>{
   try{
@@ -28,6 +28,7 @@ try{
   await page.waitForFunction(()=>document.querySelector("#game")?.width>0&&document.querySelector("#game")?.height>0);
   test.equal(await page.title(),"Street Evolution");
   test.equal(await page.locator(".control").count(),5);
+  test.equal(await page.locator("#world3d").count(),1,"Three.js world canvas should be present");
   test.equal(await page.locator("#speed").innerText(),"0");
   await page.locator("#mapButton").tap();
   test.equal(await page.locator("#mapOverlay").evaluate(el=>el.classList.contains("open")),true);
