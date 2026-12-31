@@ -1,4 +1,4 @@
-import {WORLD,districtAt,verticalRoads,horizontalRoads,buildings,parks,roadEdges} from "./world.js";
+import {WORLD,districtAt,verticalRoads,horizontalRoads,connectorRoads,buildings,parks} from "./world.js";
 import {createTraffic,updateTraffic} from "./traffic.js";
 
 const $=id=>document.getElementById(id);
@@ -104,6 +104,20 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
   c.fillStyle="#c9c1a8";c.fillRect(0,r.y-r.width/2+5,WORLD.width,3);c.fillRect(0,r.y+r.width/2-8,WORLD.width,3);
   c.strokeStyle="#c6bda3";c.lineWidth=3;c.setLineDash([26,23]);c.beginPath();c.moveTo(0,r.y);c.lineTo(WORLD.width,r.y);c.stroke();c.setLineDash([]);
  }
+ // Diagonal connectors: layered shoulders, asphalt, edge paint and broken centre lines.
+ c.save();c.lineCap="round";
+ for(const r of connectorRoads){
+  c.beginPath();c.moveTo(r.a.x,r.a.y);c.lineTo(r.b.x,r.b.y);
+  c.strokeStyle="#a49e8c";c.lineWidth=r.width+18;c.stroke();
+  c.strokeStyle="#363d40";c.lineWidth=r.width;c.stroke();
+  const dx=r.b.x-r.a.x,dy=r.b.y-r.a.y,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+  c.strokeStyle="#c9c1a8";c.lineWidth=3;c.setLineDash([]);
+  c.beginPath();c.moveTo(r.a.x+nx*(r.width/2-8),r.a.y+ny*(r.width/2-8));c.lineTo(r.b.x+nx*(r.width/2-8),r.b.y+ny*(r.width/2-8));c.stroke();
+  c.beginPath();c.moveTo(r.a.x-nx*(r.width/2-8),r.a.y-ny*(r.width/2-8));c.lineTo(r.b.x-nx*(r.width/2-8),r.b.y-ny*(r.width/2-8));c.stroke();
+  c.strokeStyle="#c6bda3";c.lineWidth=3;c.setLineDash([26,23]);
+  c.beginPath();c.moveTo(r.a.x,r.a.y);c.lineTo(r.b.x,r.b.y);c.stroke();c.setLineDash([]);
+ }
+ c.restore();
  // Crosswalks at every junction.
  c.fillStyle="#d8d5c6a0";
  for(const v of verticalRoads)for(const h of horizontalRoads){
