@@ -60,7 +60,11 @@ export const connectorRoads = [
   {a:{x:2250,y:1910},b:{x:2390,y:1970},width:104,kind:"roundabout"},
   {a:{x:2390,y:1970},b:{x:2390,y:2110},width:104,kind:"roundabout"},
   {a:{x:2390,y:2110},b:{x:2250,y:2110},width:104,kind:"roundabout"},
-  {a:{x:2250,y:2110},b:{x:2250,y:1910},width:104,kind:"roundabout"}
+  {a:{x:2250,y:2110},b:{x:2250,y:1910},width:104,kind:"roundabout"},
+  // Motorway access ramps connect the high-speed spine to the urban arterial grid.
+  {a:{x:4000,y:900},b:{x:4200,y:930},width:104,kind:"ramp"},
+  {a:{x:4140,y:1320},b:{x:4200,y:1510},width:104,kind:"ramp"},
+  {a:{x:4320,y:2580},b:{x:4200,y:2530},width:104,kind:"ramp"}
 ];
 const WORLD_SCALE = 2;
 for (const d of districts) { d.x*=WORLD_SCALE; d.y*=WORLD_SCALE; d.w*=WORLD_SCALE; d.h*=WORLD_SCALE; }
