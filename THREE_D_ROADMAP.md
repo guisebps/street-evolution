@@ -3,6 +3,12 @@
 ## Estado da implementação
 O jogo atual é mobile-first, Canvas 2D com projeção pseudo-3D, JavaScript ES modules e Capacitor Android. A condução, colisões, trânsito, corridas, mapa e HUD existentes devem manter-se operacionais durante a migração.
 
+### Etapa gratuita inicial (em curso)
+- Adicionado `city3d.js`, com detalhes procedurais de cobertura (unidades AVAC/ventilação e antenas) desenhados na projeção existente.
+- Integrado no renderizador da cidade sem dependências externas, sem subscrições e sem alterar física, tráfego ou corridas.
+- O módulo foi incluído no `build:web` para também seguir para a distribuição Android.
+- Esta etapa melhora a geometria visual, mas **não é ainda um renderer WebGL/Three.js**. A migração para 3D real continua por fazer e exige integração e testes próprios.
+
 ## Decisões técnicas
 - Introduzir WebGL numa camada isolada e progressiva; manter Canvas como fallback.
 - Manter mundo, condução, tráfego e corridas como fonte de verdade em coordenadas existentes.
@@ -20,8 +26,8 @@ Foi gerado no Meshy um edifício comercial urbano estilizado:
 - Exportação GLB bloqueada pelo plano Meshy atual ("Please upgrade plan to download models"). O ativo ainda não está no repositório.
 
 ## Próximas etapas
-1. Desbloquear exportação GLB ou fornecer GLB licenciado equivalente.
-2. Criar renderer WebGL isolado e feature flag de fallback.
-3. Renderizar um asset GLB piloto e comparar com os edifícios procedurais.
+1. Criar renderer WebGL isolado com Three.js e feature flag de fallback, usando dependências gratuitas.
+2. Criar uma cena piloto com geometria procedural (sem GLB pago) e sincronizá-la com as coordenadas do mundo.
+3. Renderizar um asset GLB piloto apenas se existir um ficheiro com licença e exportação gratuitas.
 4. Adicionar instancing/LOD e migrar progressivamente cenário, tráfego e veículos.
 5. Executar testes unitários, Playwright mobile e build Android.
