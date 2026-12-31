@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { WORLD, verticalRoads, horizontalRoads, connectorRoads, buildings, parks } from "./world.js";
 
 const VEHICLE_ASSETS = ["race-car","sports-car","sedan","taxi","police-car","hatchback","rally-car","suv","pickup-truck","delivery-van","box-truck","city-bus"];
-const MODEL_TYPES = {hatch:"hatchback",sedan:"sedan",wagon:"suv",compact:"sports-car",van:"delivery-van",taxi:"taxi",police:"police-car",pickup:"pickup-truck",bus:"city-bus",race:"race-car"};
+const MODEL_TYPES = {player:"hero-sedan",hatch:"hatchback",sedan:"sedan",wagon:"suv",compact:"sports-car",van:"delivery-van",taxi:"taxi",police:"police-car",pickup:"pickup-truck",bus:"city-bus",race:"race-car"};
 const UNIT = 10;
 const v = (n) => n / UNIT;
 let renderer, scene, camera, playerRoot, trafficRoots = [], carTemplates = {}, latestTraffic = [], ready = false;
@@ -140,6 +140,7 @@ async function loadCityAssets(){
 async function loadCar(){
   if(!window.__STREET_HAS_BUNDLED_SEDAN__)return false;
   const loader=new GLTFLoader();
+  try{const hero=await loader.loadAsync("./assets/vehicles/hero-1990s-sedan.glb");carTemplates["hero-sedan"]=hero.scene;}catch(error){console.warn("Optional 1990s hero sedan unavailable; using community sedan fallback.",error);}
   await Promise.all(VEHICLE_ASSETS.map(async type=>{
     try{
       const gltf=await loader.loadAsync(`./assets/vehicles/${type}-01.glb`);
@@ -153,11 +154,12 @@ function makeCar(type="sedan",color=0x687b82){
   const key=MODEL_TYPES[type]||type;
   const template=carTemplates[key]||carTemplates.sedan;
   const root=template?template.clone(true):makeFallbackCar(color);
+  if(key==="hero-sedan")root.scale.setScalar(1.24);
   if(template){
     root.traverse(o=>{
       if(o.isMesh&&o.material){
         o.castShadow=false;o.receiveShadow=false;
-        if(o.material.name==="Paint"){o.material=o.material.clone();o.material.color.setHex(color);}
+        if(/paint|body/i.test(o.material.name)){o.material=o.material.clone();o.material.color.setHex(color);}
       }
     });
   }
@@ -168,7 +170,7 @@ function syncCar(root,car,angle,dt){
   root.rotation.y=Math.PI/2-angle;
   const speed=Math.hypot(car.vx||0,car.vy||0)/UNIT;
   root.traverse(o=>{
-    if(o.name&&o.name.startsWith("Wheel_"))o.rotation.x-=speed*dt/.34;
+    if(o.name&&/wheel/i.test(o.name))o.rotation.x-=speed*dt/.34;
   });
 }
 export async function initThreeWorld(){
@@ -190,7 +192,7 @@ export async function initThreeWorld(){
     ready=true;
     await loadCityAssets();
     const loaded=await loadCar();
-    if(loaded&&playerRoot){scene.remove(playerRoot);playerRoot=makeCar("sedan",0x9b303b);scene.add(playerRoot);trafficRoots=trafficRoots.map((old,i)=>{scene.remove(old);const car=latestTraffic[i];const next=makeCar(car?.modelType||"sedan",car?.color?new THREE.Color(car.color).getHex():0x687b82);scene.add(next);return next;});}
+    if(loaded&&playerRoot){scene.remove(playerRoot);playerRoot=makeCar("player",0x9b303b);scene.add(playerRoot);trafficRoots=trafficRoots.map((old,i)=>{scene.remove(old);const car=latestTraffic[i];const next=makeCar(car?.modelType||"sedan",car?.color?new THREE.Color(car.color).getHex():0x687b82);scene.add(next);return next;});}
     window.dispatchEvent(new CustomEvent("street3d-ready",{detail:{communityModel:loaded}}));
     return true;
   }catch(error){
