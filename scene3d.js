@@ -18,7 +18,7 @@ function makeCar(bodyColor, player = false, type = player ? "corolla" : "sedan")
       for (const p of [points[0], points[i], points[i + 1]]) {
         // vehicle3d uses X=width, Y=length (front is negative), Z=height.
         // Convert to Three.js X=width, Y=height, Z=length.
-        positions.push(p[0] / 36.5, p[2] / 30.5, -p[1] / 27.0);
+        positions.push(p[0] / 182, p[2] / 207, -p[1] / 135);
         colors.push(c.r, c.g, c.b);
       }
     }
@@ -309,9 +309,9 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     });
     for(let i=traffic.length;i<trafficCars.length;i++)trafficCars[i].visible=false;
     const fx=Math.cos(heading),fz=Math.sin(heading);
-    const desired = new THREE.Vector3(px-fx*10.5, 5.0, pz-fz*10.5);
-    camera.position.lerp(desired,.14);
-    camera.lookAt(px+fx*5.8,1.15,pz+fz*5.8);
+    const desired = new THREE.Vector3(px-fx*3.4, 1.45, pz-fz*3.4);
+    camera.position.lerp(desired,.12);
+    camera.lookAt(px+fx*1.8,.42,pz+fz*1.8);
     renderer.render(scene,camera);
   }
   return { update, dispose(){ window.removeEventListener("resize",resize);renderer.dispose(); } };
