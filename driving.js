@@ -30,11 +30,9 @@ export function updateVehicleMotion(player,input,dt){
     if(player.speed<0)player.speed=Math.min(0,player.speed+tune.serviceBrakeDeceleration*.58*dt);
     else player.speed=Math.min(tune.topSpeed,player.speed+tune.acceleration*dt);
   }else if(player.speed>0){
-    const aerodynamicDrag=player.speed*player.speed*0.000018;
-    player.speed=Math.max(0,player.speed-(tune.coastDeceleration+aerodynamicDrag)*dt);
+    player.speed=Math.max(0,player.speed-tune.coastDeceleration*dt);
   }else if(player.speed<0){
-    const aerodynamicDrag=player.speed*player.speed*0.000018;
-    player.speed=Math.min(0,player.speed+(tune.reverseCoastDeceleration+aerodynamicDrag)*dt);
+    player.speed=Math.min(0,player.speed+tune.reverseCoastDeceleration*dt);
   }
 
   const drifting=Boolean(input.drift&&steer!==0&&player.speed>42);
