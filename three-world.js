@@ -6,7 +6,7 @@ const MODEL_URL = "./assets/vehicles/sedan-01.glb";
 const UNIT = 10;
 const v = (n) => n / UNIT;
 let renderer, scene, camera, playerRoot, trafficRoots = [], carTemplate, ready = false;
-let wheelNodes = [];
+let wheelNodes = [], cityBuildingTargets = [];
 let lastSize = { width: 0, height: 0 };
 const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
 
@@ -43,6 +43,8 @@ function buildCity(){
   // One instanced draw call for the whole building population.
   const geometry=new THREE.BoxGeometry(1,1,1);
   const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,vertexColors:true});
+  cityBuildingTargets=buildings.filter((b,i)=>b.type==="shop"&&i%11===0).slice(0,28);
+  const heroSet=new Set(cityBuildingTargets);
   const blocks=new THREE.InstancedMesh(geometry,material,buildings.length);
   const dummy=new THREE.Object3D();
   const colors=[0x8c9383,0x758087,0xa18b72,0x77786f,0x687d80];
@@ -50,7 +52,9 @@ function buildCity(){
     const h=b.type==="tower"?20.5:b.type==="warehouse"?11.2:b.type==="shop"?14.8:12;
     const w=v(b.w),d=v(b.h);
     dummy.position.set(v(b.x+b.w/2),h/2,v(b.y+b.h/2));
-    dummy.scale.set(w,h,d);dummy.updateMatrix();blocks.setMatrixAt(i,dummy.matrix);
+    dummy.scale.set(w,h,d);
+    if(heroSet.has(b))dummy.scale.set(0,0,0);
+    dummy.updateMatrix();blocks.setMatrixAt(i,dummy.matrix);
     blocks.setColorAt(i,new THREE.Color(colors[(b.seed>>>0)%colors.length]));
   });
   blocks.instanceMatrix.needsUpdate=true;if(blocks.instanceColor)blocks.instanceColor.needsUpdate=true;
@@ -81,6 +85,56 @@ function makeFallbackCar(color=0xb83b43){
     tire.rotation.z=Math.PI/2;tire.position.set(x,.36,z);root.add(tire);
   }
   return root;
+}
+async function loadCityAssets(){
+  if(!window.__STREET_HAS_CITY_ASSETS__)return;
+  const loader=new GLTFLoader();
+  const load=async name=>(await loader.loadAsync(`./assets/city/${name}.glb`)).scene;
+  try{
+    const [aptA,aptB,streetLight,signal,hydrant]=await Promise.all([
+      load("apartment-block-01"),load("apartment-block-02"),load("street-light"),load("traffic-signal"),load("fire-hydrant")
+    ]);
+    // Replace a selection of procedural shop blocks with textured community architecture.
+    cityBuildingTargets.forEach((b,i)=>{
+      const root=(i%2?aptB:aptA).clone(true);
+      root.position.set(v(b.x+b.w/2),0,v(b.y+b.h/2));
+      root.scale.setScalar(1.35);
+      root.rotation.y=({east:Math.PI/2,west:-Math.PI/2,south:0,north:Math.PI})[b.frontage]??0;
+      root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
+      scene.add(root);
+    });
+    // Real-scale street furniture: a restrained number of lamps and signals.
+    let lampCount=0;
+    for(const road of verticalRoads){
+      for(let y=900;y<WORLD.height&&lampCount<36;y+=1800){
+        const root=streetLight.clone(true);
+        root.position.set(v(road.x+road.width/2+32),0,v(y));
+        root.rotation.y=Math.PI/2;scene.add(root);lampCount++;
+      }
+    }
+    for(const road of horizontalRoads){
+      for(let x=900;x<WORLD.width&&lampCount<54;x+=1800){
+        const root=streetLight.clone(true);
+        root.position.set(v(x),0,v(road.y+road.width/2+32));
+        scene.add(root);lampCount++;
+      }
+    }
+    let signalCount=0;
+    for(const vertical of verticalRoads)for(const horizontal of horizontalRoads){
+      if(signalCount>=12)break;
+      if((signalCount%2)===0){
+        const root=signal.clone(true);
+        root.position.set(v(vertical.x+vertical.width/2+35),0,v(horizontal.y+horizontal.width/2+35));
+        root.rotation.y=Math.PI;scene.add(root);
+      }
+      signalCount++;
+    }
+    cityBuildingTargets.filter((b,i)=>i%3===0).forEach(b=>{
+      const root=hydrant.clone(true);
+      root.position.set(v(b.x+b.w/2),0,v(b.y+b.h/2+v(9)));
+      scene.add(root);
+    });
+  }catch(error){console.warn("Community city pack unavailable; keeping procedural city geometry.",error);}
 }
 async function loadCar(){
   // Source preview uses the procedural fallback; production builds set this flag
@@ -131,6 +185,7 @@ export async function initThreeWorld(){
     buildCity();buildRoads();
     playerRoot=makeFallbackCar(0x9b303b);scene.add(playerRoot);
     ready=true;
+    await loadCityAssets();
     const loaded=await loadCar();
     if(loaded&&playerRoot){scene.remove(playerRoot);playerRoot=makeCar(0x9b303b);scene.add(playerRoot);trafficRoots=trafficRoots.map(old=>{scene.remove(old);const next=makeCar(0x687b82);scene.add(next);return next;});}
     window.dispatchEvent(new CustomEvent("street3d-ready",{detail:{communityModel:loaded}}));
