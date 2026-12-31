@@ -81,7 +81,7 @@ function update(dt){
  player.x=clamp(nx,22,WORLD.width-22);player.y=clamp(ny,22,WORLD.height-22);
  // Traffic is solid: contact transfers momentum and costs speed.
  for(const car of traffic){
-  updateTraffic(car,dt,player);
+  updateTraffic(car,dt,player,traffic);
   const dx=player.x-car.x,dy=player.y-car.y,gap=Math.hypot(dx,dy),minimum=29;
   if(gap<minimum&&gap>0.001){
    const nx=dx/gap,ny=dy/gap,overlap=minimum-gap;
