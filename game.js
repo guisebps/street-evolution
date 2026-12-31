@@ -2,6 +2,7 @@ import {WORLD,districts,districtAt,verticalRoads,horizontalRoads,connectorRoads,
 import {createTraffic,updateTraffic} from "./traffic.js";
 import {updateVehicleMotion,speedKmh} from "./driving.js";
 import {drawVehicleMesh} from "./vehicle3d.js";
+import {initThreeWorld,updateThreeWorld} from "./three-world.js";
 
 const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d"),mini=$("miniMap"),mctx=mini.getContext("2d"),full=$("fullMap"),fctx=full.getContext("2d");
@@ -432,5 +433,7 @@ function startRace(boss){
 }
 function stopRace(){mode="free";race=null;barriers=[];$("raceHud").classList.remove("visible");$("raceButton").textContent="CORRIDA NORMAL";$("modeLabel").textContent="FREE ROAM · EXPLORAÇÃO LIVRE";say("Regressaste ao Free Roam.");}
 function say(message){$("toast").textContent=message;toastTimer=2.8;}
-function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);render();requestAnimationFrame(loop);}
-bindControls();bindUI();resize();requestAnimationFrame(loop);
+function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);render();updateThreeWorld(player,traffic,cameraHeading,dt);requestAnimationFrame(loop);}
+bindControls();bindUI();resize();
+initThreeWorld().then(ok=>{if(ok)say("Renderização 3D ativa · sedan comunitário a carregar.");}).catch(error=>console.error("3D init:",error));
+requestAnimationFrame(loop);

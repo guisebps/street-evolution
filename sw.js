@@ -1,4 +1,4 @@
-const CACHE="street-evolution-v6";
+const CACHE="street-evolution-v7";
 const FILES=["./","./index.html","./style.css","./main.js","./game.js","./world.js","./traffic.js","./driving.js","./vehicle3d.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg"];
 
 self.addEventListener("install",event=>{
@@ -16,7 +16,8 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
   if(event.request.method!=="GET")return;
   const url=new URL(event.request.url);
-  if(url.origin!==location.origin)return;
+  const threeRuntime=url.origin==="https://cdn.jsdelivr.net" && url.pathname.startsWith("/npm/three@0.180.0/");
+  if(url.origin!==location.origin&&!threeRuntime)return;
   event.respondWith(
     fetch(event.request).then(response=>{
       if(response.ok){
@@ -24,6 +25,6 @@ self.addEventListener("fetch",event=>{
         caches.open(CACHE).then(cache=>cache.put(event.request,copy));
       }
       return response;
-    }).catch(()=>caches.match(event.request).then(cached=>cached||caches.match("./index.html")))
+    }).catch(()=>caches.match(event.request).then(cached=>cached||((communityAsset||threeRuntime)?Promise.reject(new Error("3D asset not cached for offline use")):caches.match("./index.html"))))
   );
 });

@@ -12,6 +12,7 @@ on:
       - 'traffic.js'
       - 'driving.js'
       - 'vehicle3d.js'
+      - 'three-world.js'
       - 'manifest.webmanifest'
       - 'icons/**'
       - 'package.json'
@@ -34,6 +35,10 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm install
+      - name: Download licensed community sedan asset
+        run: |
+          mkdir -p assets/vehicles
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/sedan-01.glb -o assets/vehicles/sedan-01.glb
       - name: Build web assets
         run: npm run build:web
       - name: Add Android platform
