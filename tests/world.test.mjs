@@ -79,3 +79,14 @@ test("world bounds keep the complete vehicle footprint inside the map", () => {
   assert.equal(isWithinWorld(WORLD.width-18,100,18),true);
   assert.equal(isWithinWorld(WORLD.width-17,100,18),false);
 });
+
+test("expanded city adds long arterials and new connected districts", () => {
+  assert.equal(WORLD.width, 4800);
+  assert.equal(WORLD.height, 4000);
+  assert.ok(verticalRoads.length >= 7);
+  assert.ok(horizontalRoads.length >= 6);
+  assert.ok(connectorRoads.length >= 7);
+  assert.ok(districts.some(d => d.name === "ESTRADA NACIONAL"));
+  assert.ok(districts.some(d => d.name === "PORTO INDUSTRIAL"));
+  assert.ok(roadEdges.some(edge => edge.length > 700), "new long routes should support high-speed driving");
+});
