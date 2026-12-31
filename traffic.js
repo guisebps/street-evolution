@@ -10,12 +10,32 @@ export function createTraffic(count=18){
       speed:rand(52,88),currentSpeed:0,color:COLORS[i%COLORS.length],wait:rand(0,1.2),length:24,width:13,routeSeed:i};
   });
 }
-export function updateTraffic(car,dt,player){
+export function updateTraffic(car,dt,player,traffic=[]){
   if(car.wait>0){car.wait=Math.max(0,car.wait-dt);return;}
   const dx=car.to.x-car.x,dy=car.to.y-car.y,d=Math.hypot(dx,dy);
-  const gap=player?Math.hypot(player.x-car.x,player.y-car.y):Infinity;
-  // Ease off around the player instead of passing straight through at full speed.
-  car.currentSpeed=gap<100?car.speed*.35:car.speed;
+  const fx=d>0.001?dx/d:Math.cos(car.angle),fy=d>0.001?dy/d:Math.sin(car.angle);
+  let desiredSpeed=car.speed;
+  // Slow for a player or NPC directly ahead on the same stretch of road.
+  // Lateral distance keeps traffic on nearby parallel roads independent.
+  for(const other of traffic){
+    if(other===car)continue;
+    const ox=other.x-car.x,oy=other.y-car.y;
+    const ahead=ox*fx+oy*fy;
+    const lateral=Math.abs(ox*fy-oy*fx);
+    if(ahead>0&&ahead<112&&lateral<25){
+      const safeSpeed=Math.max(0,(ahead-30)*1.25);
+      desiredSpeed=Math.min(desiredSpeed,safeSpeed);
+    }
+  }
+  if(player){
+    const ox=player.x-car.x,oy=player.y-car.y;
+    const ahead=ox*fx+oy*fy;
+    const lateral=Math.abs(ox*fy-oy*fx);
+    if(ahead>0&&ahead<125&&lateral<31){
+      desiredSpeed=Math.min(desiredSpeed,Math.max(0,(ahead-34)*1.05));
+    }
+  }
+  car.currentSpeed+= (desiredSpeed-car.currentSpeed)*Math.min(1,dt*3.5);
   const distance=car.currentSpeed*dt*.62;
   if(d<=distance+2){
     car.x=car.to.x;car.y=car.to.y;
