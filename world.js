@@ -148,18 +148,18 @@ function makeBlocks(){
   for(const d of districts){
     if(d.id==="hills")continue;
     const industrial=d.id==="industrial"||d.id==="industrialEast"||d.id==="harbor";
-    const stepX=industrial?118:90;
-    const stepY=industrial?112:100;
+    const stepX=industrial?1120:900;
+    const stepY=industrial?1040:850;
     const cols=Math.max(1,Math.floor((d.w-110)/stepX));
     const rows=Math.max(1,Math.floor((d.h-110)/stepY));
     for(let ix=0;ix<cols;ix++)for(let iy=0;iy<rows;iy++){
       const seed=out.length+ix*31+iy*17+d.id.length*13;
-      const jitterX=((seed*37)%17)-8,jitterY=((seed*53)%17)-8;
-      const x=d.x+50+ix*stepX+jitterX;
-      const y=d.y+50+iy*stepY+jitterY;
-      const w=industrial?48+((seed*19)%25):36+((seed*19)%19);
-      const h=industrial?45+((seed*29)%22):38+((seed*29)%19);
-      if(x+w>d.x+d.w-35||y+h>d.y+d.h-35)continue;
+      const jitterX=((seed*37)%181)-90,jitterY=((seed*53)%151)-75;
+      const x=d.x+500+ix*stepX+jitterX;
+      const y=d.y+420+iy*stepY+jitterY;
+      const w=industrial?520+((seed*19)%260):300+((seed*19)%210);
+      const h=industrial?460+((seed*29)%240):280+((seed*29)%190);
+      if(x+w>d.x+d.w-250||y+h>d.y+d.h-250)continue;
       if(verticalRoads.some(r=>x<r.x+r.width/2+55&&x+w>r.x-r.width/2-55))continue;
       if(horizontalRoads.some(r=>y<r.y+r.width/2+55&&y+h>r.y-r.width/2-55))continue;
       if(connectorRoads.some(r=>segmentTouchesRect(r.a,r.b,{x,y,w,h},r.width/2+42)))continue;
