@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Street Evolution",
+  "short_name": "Street Evolution",
+  "description": "Jogo de corridas e exploração urbana.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111a20",
+  "theme_color": "#111a20",
+  "icons": [
+    {"src":"./icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
