@@ -26,7 +26,8 @@ test("the first reference car is the 1998 Corolla 1.6 manual profile",()=>{
 test("initial acceleration follows the Corolla low-speed engine band",()=>{
  const p=car();
  updateVehicleMotion(p,controls({accelerate:true}),1);
- assert.equal(p.speed,31);
+ assert.equal(p.speed,20.46);
+ assert.ok(p.speed<31,"launch throttle should build progressively rather than hit full low-speed torque instantly");
  assert.ok(p.vx>0);
  assert.equal(p.vy,0);
 });
