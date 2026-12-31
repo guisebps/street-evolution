@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { WORLD, verticalRoads, horizontalRoads, connectorRoads, buildings, parks } from "./world.js";
 
-const MODEL_URL = "./assets/vehicles/sedan-01.glb";
+const VEHICLE_ASSETS = ["race-car","sports-car","sedan","taxi","police-car","hatchback","rally-car","suv","pickup-truck","delivery-van","box-truck","city-bus"];
+const MODEL_TYPES = {hatch:"hatchback",sedan:"sedan",wagon:"suv",compact:"sports-car",van:"delivery-van",taxi:"taxi",police:"police-car",pickup:"pickup-truck",bus:"city-bus",race:"race-car"};
 const UNIT = 10;
 const v = (n) => n / UNIT;
-let renderer, scene, camera, playerRoot, trafficRoots = [], carTemplate, ready = false;
+let renderer, scene, camera, playerRoot, trafficRoots = [], carTemplates = {}, latestTraffic = [], ready = false;
 let wheelNodes = [], cityBuildingTargets = [];
 let lastSize = { width: 0, height: 0 };
 const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
@@ -137,20 +138,22 @@ async function loadCityAssets(){
   }catch(error){console.warn("Community city pack unavailable; keeping procedural city geometry.",error);}
 }
 async function loadCar(){
-  // Source preview uses the procedural fallback; production builds set this flag
-  // only when the licensed GLB has been downloaded and bundled locally.
   if(!window.__STREET_HAS_BUNDLED_SEDAN__)return false;
-  try{
-    const gltf=await new GLTFLoader().loadAsync(MODEL_URL);
-    carTemplate=gltf.scene;
-    carTemplate.scale.setScalar(1);
-    carTemplate.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
-    return true;
-  }catch(error){console.warn("Bundled community sedan could not be loaded; using local 3D fallback.",error);return false;}
+  const loader=new GLTFLoader();
+  await Promise.all(VEHICLE_ASSETS.map(async type=>{
+    try{
+      const gltf=await loader.loadAsync(`./assets/vehicles/${type}-01.glb`);
+      gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
+      carTemplates[type]=gltf.scene;
+    }catch(error){if(type==="sedan")console.warn("Bundled sedan model unavailable:",error);}
+  }));
+  return Boolean(carTemplates.sedan);
 }
-function makeCar(color){
-  const root=carTemplate?carTemplate.clone(true):makeFallbackCar(color);
-  if(carTemplate){
+function makeCar(type="sedan",color=0x687b82){
+  const key=MODEL_TYPES[type]||type;
+  const template=carTemplates[key]||carTemplates.sedan;
+  const root=template?template.clone(true):makeFallbackCar(color);
+  if(template){
     root.traverse(o=>{
       if(o.isMesh&&o.material){
         o.castShadow=false;o.receiveShadow=false;
@@ -187,7 +190,7 @@ export async function initThreeWorld(){
     ready=true;
     await loadCityAssets();
     const loaded=await loadCar();
-    if(loaded&&playerRoot){scene.remove(playerRoot);playerRoot=makeCar(0x9b303b);scene.add(playerRoot);trafficRoots=trafficRoots.map(old=>{scene.remove(old);const next=makeCar(0x687b82);scene.add(next);return next;});}
+    if(loaded&&playerRoot){scene.remove(playerRoot);playerRoot=makeCar("sedan",0x9b303b);scene.add(playerRoot);trafficRoots=trafficRoots.map((old,i)=>{scene.remove(old);const car=latestTraffic[i];const next=makeCar(car?.modelType||"sedan",car?.color?new THREE.Color(car.color).getHex():0x687b82);scene.add(next);return next;});}
     window.dispatchEvent(new CustomEvent("street3d-ready",{detail:{communityModel:loaded}}));
     return true;
   }catch(error){
@@ -195,10 +198,11 @@ export async function initThreeWorld(){
   }
 }
 export function updateThreeWorld(player,traffic,cameraHeading,dt){
+  latestTraffic=traffic;
   if(!ready||!renderer)return;
   if(!playerRoot)return;
   syncCar(playerRoot,player,player.angle,dt);
-  while(trafficRoots.length<traffic.length){const root=makeCar(0x687b82);scene.add(root);trafficRoots.push(root);}
+  while(trafficRoots.length<traffic.length){const car=traffic[trafficRoots.length];const root=makeCar(car.modelType,new THREE.Color(car.color).getHex());scene.add(root);trafficRoots.push(root);}
   traffic.forEach((car,i)=>{const root=trafficRoots[i];syncCar(root,car,car.angle,dt);});
   const fx=Math.cos(cameraHeading),fz=Math.sin(cameraHeading);
   const px=v(player.x),pz=v(player.y);
