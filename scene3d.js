@@ -127,8 +127,11 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
       for (let row = 1; row < tall; row++) for (let col = 0; col < cols; col++) {
         const wx = x + (col + 1) * w / (cols + 1);
         const wy = row * h / tall;
-        windows.push([wx, wy, z + d / 2 + .018]);
-        windows.push([wx, wy, z - d / 2 - .018]);
+        windows.push([wx, wy, z + d / 2 + .018, 0]);
+        windows.push([wx, wy, z - d / 2 - .018, 0]);
+        const wz = z + (col + 1) * d / (cols + 1);
+        windows.push([x + w / 2 + .018, wy, wz, Math.PI / 2]);
+        windows.push([x - w / 2 - .018, wy, wz, Math.PI / 2]);
       }
     } else if (b.type === "warehouse" && !useCommunityModel) {
       for (let i = 0; i < 5; i++) {
@@ -140,7 +143,7 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
   if (windows.length) {
     const instanced = new THREE.InstancedMesh(windowGeometry, windowMaterial, windows.length);
     const dummy = new THREE.Object3D();
-    windows.forEach(([x,y,z],i)=>{ dummy.position.set(x,y,z); dummy.updateMatrix(); instanced.setMatrixAt(i,dummy.matrix); });
+    windows.forEach(([x,y,z,rotation=0],i)=>{ dummy.position.set(x,y,z); dummy.rotation.y=rotation; dummy.updateMatrix(); instanced.setMatrixAt(i,dummy.matrix); });
     instanced.instanceMatrix.needsUpdate = true; scene.add(instanced);
   }
 
