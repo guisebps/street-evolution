@@ -1,5 +1,5 @@
 // Street Evolution — definição de mundo e geometria da cidade.
-export const WORLD = { width: 50000, height: 50000 };
+export const WORLD = { width: 30000, height: 30000 };
 
 export const districts = [
   { id:"oldtown", name:"CENTRO ANTIGO", x:0, y:0, w:1800, h:980, color:"#34484b" },
@@ -163,14 +163,14 @@ function makeBlocks(){
   for(const d of districts){
     if(d.id==="hills")continue;
     const industrial=d.id==="industrial"||d.id==="industrialEast"||d.id==="harbor";
-    const depth=industrial?760:660;
-    const length=industrial?680:540;
+    const depth=industrial?650:500;
+    const length=industrial?560:400;
     const frontageGap=92;
-    const frontageStep=industrial?820:610;
+    const frontageStep=industrial?700:480;
     for(const road of verticalRoads){
       if(road.x<d.x-100||road.x>d.x+d.w+100)continue;
       const from=Math.max(d.y+150,0),to=Math.min(d.y+d.h-150,WORLD.height);
-      for(let y=from+180;y<to-length;y+=frontageStep){
+      for(let y=from+130;y<to-length;y+=frontageStep){
         const seed=Math.floor(road.x+y+d.id.length*31);
         const h=length+((seed%5)*28);
         const w=depth+((seed%4)*34);
@@ -181,7 +181,7 @@ function makeBlocks(){
     for(const road of horizontalRoads){
       if(road.y<d.y-100||road.y>d.y+d.h+100)continue;
       const from=Math.max(d.x+150,0),to=Math.min(d.x+d.w-150,WORLD.width);
-      for(let x=from+180;x<to-length;x+=frontageStep){
+      for(let x=from+130;x<to-length;x+=frontageStep){
         const seed=Math.floor(x+road.y+d.id.length*47);
         const w=length+((seed%5)*28);
         const h=depth+((seed%4)*34);
@@ -191,11 +191,11 @@ function makeBlocks(){
     }
     // Small local-street infill guarantees each district has a lived-in core.
     let count=out.filter(b=>b.district===d.name).length;
-    for(let iy=0;count<10&&iy<12;iy++)for(let ix=0;count<10&&ix<12;ix++){
+    for(let iy=0;count<16&&iy<14;iy++)for(let ix=0;count<16&&ix<14;ix++){
       const seed=ix*37+iy*53+d.id.length*19;
-      const w=industrial?650:470,h=industrial?620:430;
-      const x=d.x+420+ix*920+(seed%170)-85;
-      const y=d.y+420+iy*880+((seed*3)%150)-75;
+      const w=industrial?560:390,h=industrial?540:360;
+      const x=d.x+420+ix*760+(seed%170)-85;
+      const y=d.y+420+iy*720+((seed*3)%150)-75;
       const before=out.length;
       add(d,x,y,w,h,seed,"south",industrial);
       if(out.length>before)count++;
