@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Street Evolution mobile racing game",
   "scripts": {
-    "build:web": "rm -rf dist && mkdir -p dist/icons && cp index.html style.css main.js game.js world.js traffic.js driving.js vehicle3d.js manifest.webmanifest sw.js dist/ && cp icons/*.svg dist/icons/",
+    "build:web": "rm -rf dist && mkdir -p dist/icons && cp index.html style.css main.js game.js world.js traffic.js driving.js vehicle3d.js city3d.js manifest.webmanifest sw.js dist/ && cp icons/*.svg dist/icons/",
     "test:world": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/e2e.mjs"
   },
