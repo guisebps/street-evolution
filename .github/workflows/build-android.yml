@@ -13,6 +13,7 @@ on:
       - 'driving.js'
       - 'vehicle3d.js'
       - 'city3d.js'
+      - 'webgl3d.js'
       - 'manifest.webmanifest'
       - 'icons/**'
       - 'package.json'
