@@ -131,7 +131,7 @@ async function loadCityAssets(){
     }
     cityBuildingTargets.filter((b,i)=>i%3===0).forEach(b=>{
       const root=hydrant.clone(true);
-      root.position.set(v(b.x+b.w/2),0,v(b.y+b.h/2+v(9)));
+      root.position.set(v(b.x+b.w/2),0,v(b.y+b.h/2+90));
       scene.add(root);
     });
   }catch(error){console.warn("Community city pack unavailable; keeping procedural city geometry.",error);}
