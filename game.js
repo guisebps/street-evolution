@@ -7,7 +7,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:1010,y:930};
 const input={left:false,right:false,accelerate:false,brake:false,drift:false};
 const player={x:1010,y:930,angle:Math.PI/2,speed:0,vx:0,vy:0,damage:0,driftScore:0};
-const traffic=createTraffic(18);
+const traffic=createTraffic(14);
 let race=null,mode="free",barriers=[],toastTimer=0;
 function resize(){
  dpr=Math.min(devicePixelRatio||1,2);width=innerWidth;height=innerHeight;
