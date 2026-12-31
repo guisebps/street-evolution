@@ -1,6 +1,6 @@
 import {WORLD,districtAt,verticalRoads,horizontalRoads,connectorRoads,buildings,parks,circleIntersectsRect,isWithinWorld} from "./world.js";
 import {createTraffic,updateTraffic} from "./traffic.js";
-import {updateVehicleMotion} from "./driving.js";
+import {updateVehicleMotion,speedKmh} from "./driving.js";
 import {drawVehicleMesh} from "./vehicle3d.js";
 
 const $=id=>document.getElementById(id);
@@ -97,7 +97,7 @@ function update(dt){
  const targetZoom=1.08-clamp(Math.abs(player.speed)/900,0,.2);
  cameraZoom+=(targetZoom-cameraZoom)*(1-Math.exp(-dt*2.2));
  $("district").textContent="CIDADE 01 · "+districtAt(player.x,player.y);
- const displayedSpeed=Math.round(Math.abs(player.speed)*0.72);
+ const displayedSpeed=speedKmh(player.speed);
  $("speed").textContent=displayedSpeed;
  const magnitude=displayedSpeed;
  const gear=player.speed< -2?"R":magnitude<4?"N":magnitude<60?"1":magnitude<115?"2":magnitude<175?"3":magnitude<235?"4":"5";
