@@ -8,7 +8,7 @@ let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:1
 const input={left:false,right:false,accelerate:false,brake:false,drift:false};
 const player={x:1010,y:930,angle:Math.PI/2,speed:0,vx:0,vy:0,damage:0,driftScore:0};
 const traffic=createTraffic(14);
-let race=null,mode="free",barriers=[],toastTimer=0;
+let race=null,mode="free",barriers=[],toastTimer=0,steeringInput=0;
 function resize(){
  dpr=Math.min(devicePixelRatio||1,2);width=innerWidth;height=innerHeight;
  canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -37,7 +37,7 @@ function collision(x,y){
  return null;
 }
 function update(dt){
- const steer=(input.right?1:0)-(input.left?1:0);
+ const steer=(input.right?1:0)-(input.left?1:0);\n steeringInput=steer;
  // Travão progressivo: trava a marcha para a frente e, parado, passa a marcha-atrás.
  if(input.brake){
   if(player.speed>0)player.speed=Math.max(0,player.speed-310*dt);
@@ -51,10 +51,18 @@ function update(dt){
  }
  const drifting=input.drift&&steer!==0&&player.speed>42;
  player.angle+=steer*dt*(player.speed/125)*(drifting?1.12:.72);
- const fx=Math.cos(player.angle),fy=Math.sin(player.angle),slip=drifting?steer*.48:0;
- const targetVX=fx*player.speed-fy*player.speed*slip,targetVY=fy*player.speed+fx*player.speed*slip;
- const grip=drifting?2.4:5.2;
- player.vx+=(targetVX-player.vx)*Math.min(1,grip*dt);player.vy+=(targetVY-player.vy)*Math.min(1,grip*dt);
+ // Resolve velocity in the car's local frame: forward grip stays firm while
+ // lateral grip softens during a drift, creating controllable weight transfer.
+ const fx=Math.cos(player.angle),fy=Math.sin(player.angle);
+ let forwardSpeed=player.vx*fx+player.vy*fy;
+ let lateralSpeed=-player.vx*fy+player.vy*fx;
+ const forwardGrip=drifting?3.8:8.5;
+ const lateralGrip=drifting?1.7:8.2;
+ const lateralTarget=drifting?steer*Math.min(112,Math.abs(player.speed)*.46):0;
+ forwardSpeed+=(player.speed-forwardSpeed)*Math.min(1,forwardGrip*dt);
+ lateralSpeed+=(lateralTarget-lateralSpeed)*Math.min(1,lateralGrip*dt);
+ player.vx=fx*forwardSpeed-fy*lateralSpeed;
+ player.vy=fy*forwardSpeed+fx*lateralSpeed;
  let nx=player.x+player.vx*dt,ny=player.y+player.vy*dt;
  // Resolve impacts per axis so the car does not get trapped inside a building.
  let impact=collision(nx,player.y);
@@ -102,7 +110,7 @@ function update(dt){
  toastTimer=Math.max(0,toastTimer-dt);
 }
 function worldTransform(c,xOffset,yOffset,scale=1){c.save();c.translate(xOffset,yOffset);c.scale(scale,scale);}
-function drawVehicle(c,x,y,angle,color,playerCar=false){
+function drawVehicle(c,x,y,angle,color,playerCar=false,steering=0){
  c.save();c.translate(x,y);c.rotate(angle);
  c.fillStyle="#080d11";c.fillRect(-18,-12,38,25);
  c.fillStyle=color;c.fillRect(-17,-10,34,20);
@@ -185,7 +193,7 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
   race.points.forEach((p,i)=>{c.beginPath();c.arc(p[0],p[1],78,0,Math.PI*2);c.strokeStyle=i===race.index?"#ffe18a":"#ffe18a55";c.lineWidth=i===race.index?10:4;c.stroke();c.fillStyle="#ffe18a";c.font="bold 28px system-ui";c.fillText(String(i+1),p[0]-8,p[1]+10);});
  }
  if(includeCars){for(const car of traffic)drawVehicle(c,car.x,car.y,car.angle,car.color,false);}
- if(includePlayer)drawVehicle(c,player.x,player.y,player.angle,"#bd4147",true);
+ if(includePlayer)drawVehicle(c,player.x,player.y,player.angle,"#bd4147",true,steeringInput);
  c.restore();
 }
 function render(){
