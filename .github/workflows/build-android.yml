@@ -12,6 +12,7 @@ on:
       - 'traffic.js'
       - 'driving.js'
       - 'vehicle3d.js'
+      - 'three-world.js'
       - 'manifest.webmanifest'
       - 'icons/**'
       - 'package.json'
