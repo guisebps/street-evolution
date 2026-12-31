@@ -17,7 +17,8 @@ test("coordinate scale converts world velocity to real km/h",()=>{
 test("the first reference car is the 1998 Corolla 1.6 manual profile",()=>{
  const profile=VEHICLE_PROFILES.corolla1998_16_manual;
  assert.equal(profile.powerKw,81);
- assert.equal(profile.torqueNm,150);
+ assert.equal(profile.massKg,1140);
+ assert.equal(profile.torqueNm,142);
  assert.equal(profile.maxSpeedKmh,150);
  assert.equal(profile.zeroTo100KmhSeconds,10.2);
 });
