@@ -8,9 +8,15 @@ function prism(x0,x1,y0,y1,z0,z1,color,top=shade(color,1.14),front=shade(color,.
  faces.push(face(upper,top),face([...bottom].reverse(),front));return faces;
 }
 function wheel(x,y){
- const faces=[],radius=7;
- for(let i=0;i<8;i++){const a=i*Math.PI/4,b=(i+1)*Math.PI/4,p=(r,t,z)=>[x+Math.cos(t)*r,y,z+Math.sin(t)*r];faces.push(face([p(radius,a,8),p(radius,b,8),p(radius,b,10),p(radius,a,10)],i%2?"#111619":"#20272b"));}
- faces.push(face([[x-4.8,y-.2,8],[x+4.8,y-.2,8],[x+4.8,y-.2,10],[x-4.8,y-.2,10]],"#68747a"));return faces;
+ const faces=[],radius=7,inner=4.2,x0=x-2.8,x1=x+2.8,centerZ=9;
+ const point=(xx,r,t)=>[xx,y+Math.cos(t)*r,centerZ+Math.sin(t)*r];
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
+  faces.push(face([point(x0,radius,a),point(x0,radius,b),point(x1,radius,b),point(x1,radius,a)],i%2?"#111619":"#20272b"));
+  faces.push(face([point(x1,inner,a),point(x1,inner,b),point(x1,radius,b),point(x1,radius,a)],"#68747a"));
+ }
+ faces.push(face(Array.from({length:8},(_,i)=>point(x0,inner,i*Math.PI/4)),"#68747a"));
+ return faces;
 }
 function cabin(x,frontY,rearY,roofFront,roofRear,baseZ,roofZ,bodyColor){
  const faces=[],left=[-x,frontY,baseZ],right=[x,frontY,baseZ],leftRear=[-x,rearY,baseZ],rightRear=[x,rearY,baseZ];
