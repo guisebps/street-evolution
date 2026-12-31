@@ -39,6 +39,17 @@ jobs:
         run: |
           mkdir -p assets/vehicles
           curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/sedan-01.glb -o assets/vehicles/sedan-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/race-car-01.glb -o assets/vehicles/race-car-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/sports-car-01.glb -o assets/vehicles/sports-car-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/taxi-01.glb -o assets/vehicles/taxi-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/police-car-01.glb -o assets/vehicles/police-car-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/hatchback-01.glb -o assets/vehicles/hatchback-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/rally-car-01.glb -o assets/vehicles/rally-car-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/suv-01.glb -o assets/vehicles/suv-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/pickup-truck-01.glb -o assets/vehicles/pickup-truck-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/delivery-van-01.glb -o assets/vehicles/delivery-van-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/box-truck-01.glb -o assets/vehicles/box-truck-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/city-bus-01.glb -o assets/vehicles/city-bus-01.glb
           mkdir -p assets/city
           curl --fail --location --retry 3 https://models.vinish.dev/city-kit/apartment-block-01.glb -o assets/city/apartment-block-01.glb
           curl --fail --location --retry 3 https://models.vinish.dev/city-kit/apartment-block-02.glb -o assets/city/apartment-block-02.glb
