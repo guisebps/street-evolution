@@ -1,5 +1,5 @@
 // Street Evolution — definição de mundo e geometria da cidade.
-export const WORLD = { width: 4800, height: 4000 };
+export const WORLD = { width: 9600, height: 8000 };
 
 export const districts = [
   { id:"oldtown", name:"CENTRO ANTIGO", x:0, y:0, w:1180, h:980, color:"#34484b" },
@@ -36,6 +36,15 @@ export const connectorRoads = [
   {a:{x:3600,y:3100},b:{x:4200,y:3650},width:150,kind:"connector"},
   {a:{x:3600,y:930},b:{x:4200,y:1510},width:130,kind:"connector"}
 ];
+const WORLD_SCALE = 2;
+for (const d of districts) { d.x*=WORLD_SCALE; d.y*=WORLD_SCALE; d.w*=WORLD_SCALE; d.h*=WORLD_SCALE; }
+for (const r of verticalRoads) { r.x*=WORLD_SCALE; r.width*=WORLD_SCALE; }
+for (const r of horizontalRoads) { r.y*=WORLD_SCALE; r.width*=WORLD_SCALE; }
+for (const r of connectorRoads) {
+  r.a.x*=WORLD_SCALE; r.a.y*=WORLD_SCALE;
+  r.b.x*=WORLD_SCALE; r.b.y*=WORLD_SCALE;
+  r.width*=WORLD_SCALE;
+}
 function segmentTouchesRect(a,b,r,pad=0){
   const left=r.x-pad,right=r.x+r.w+pad,top=r.y-pad,bottom=r.y+r.h+pad;
   let t0=0,t1=1,dx=b.x-a.x,dy=b.y-a.y;
@@ -58,6 +67,7 @@ export const parks = [
   {x:3850,y:1750,w:260,h:320,name:"Parque das Colinas"},
   {x:1850,y:3300,w:330,h:220,name:"Jardim do Sul"}
 ];
+for (const p of parks) { p.x*=WORLD_SCALE; p.y*=WORLD_SCALE; p.w*=WORLD_SCALE; p.h*=WORLD_SCALE; }
 
 export function districtAt(x,y){
   return districts.find(d=>x>=d.x&&x<=d.x+d.w&&y>=d.y&&y<=d.y+d.h)?.name || "PERIFERIA";
