@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#111a20">
+  <title>Street Evolution — Cidade 02</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Street Evolution"></canvas>
+  <header class="hud">
+    <section class="panel brand-panel">
+      <div class="brand">STREET EVOLUTION</div>
+      <div class="district" id="district">CIDADE 01 · CENTRO</div>
+      <div class="mode" id="modeLabel">FREE ROAM · EXPLORAÇÃO LIVRE</div>
+    </section>
+    <section class="panel speed-panel">
+      <div class="muted">VELOCIDADE</div>
+      <div class="speed"><span id="speed">0</span><small> KM/H</small></div>
+      <div class="muted" id="gear">N · NEUTRO</div>
+    </section>
+  </header>
+
+  <aside class="right-tools">
+    <button class="ui-button" id="mapButton">MAPA</button>
+    <button class="ui-button" id="raceButton">CORRIDA NORMAL</button>
+    <button class="ui-button" id="bossButton">EVENTO BOSS</button>
+  </aside>
+
+  <div class="race-hud panel" id="raceHud">
+    <div id="raceTitle">CORRIDA</div>
+    <div id="checkpointText">A aguardar partida</div>
+    <div class="progress"><i id="raceProgress"></i></div>
+  </div>
+
+  <div class="minimap panel">
+    <canvas id="miniMap" width="300" height="240"></canvas>
+    <span>MAPA · CIDADE 01</span>
+  </div>
+
+  <div class="controls">
+    <div class="steering">
+      <button class="control" data-control="left">◀</button>
+      <button class="control" data-control="right">▶</button>
+    </div>
+    <div class="pedals">
+      <button class="control small-control" data-control="brake">TRAVÃO</button>
+      <button class="control small-control drift" data-control="drift">DRIFT</button>
+      <button class="control small-control accelerate" data-control="accelerate">ACELERAR</button>
+    </div>
+  </div>
+  <div id="toast" class="toast">Explora a cidade · Usa MAPA para consultar o traçado</div>
+
+  <div class="map-overlay" id="mapOverlay">
+    <div class="map-header"><strong>MAPA DA CIDADE 01</strong><button class="ui-button" id="closeMap">FECHAR ✕</button></div>
+    <div class="map-frame"><canvas id="fullMap"></canvas></div>
+    <p>Mapa de desenvolvimento · Estradas, bairros, edifícios, parques, NPCs e circuitos.</p>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
