@@ -136,3 +136,11 @@ test("mountain pass is a continuous winding road linked to the main network", ()
     assert.ok(keys.has(`${road.b.x}:${road.b.y}`));
   }
 });
+
+test("every non-mountain district receives a populated building set",()=>{
+  for(const district of districts.filter(d=>d.id!=="hills")){
+    const count=buildings.filter(b=>b.district===district.name).length;
+    assert.ok(count>=8,`${district.name} should contain buildings, found ${count}`);
+  }
+  assert.ok(buildings.length>=100,`city should contain a dense building population, found ${buildings.length}`);
+});
