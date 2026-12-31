@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  WORLD, districts, verticalRoads, horizontalRoads, connectorRoads,
+  junctions, roadEdges, buildings, parks, districtAt, onRoad
+} from "../world.js";
+
+test("world dimensions and districts are valid", () => {
+  assert.ok(WORLD.width > 0 && WORLD.height > 0);
+  assert.ok(districts.length >= 5);
+  assert.equal(districtAt(100, 100), "CENTRO ANTIGO");
+  assert.equal(districtAt(3000, 2500), "ZONA INDUSTRIAL");
+});
+
+test("every road edge joins two known junctions", () => {
+  const keys = new Set(junctions.map(p => `${p.x}:${p.y}`));
+  assert.ok(roadEdges.length > 0);
+  for (const edge of roadEdges) {
+    assert.ok(keys.has(`${edge.a.x}:${edge.a.y}`), "edge start must be a junction");
+    assert.ok(keys.has(`${edge.b.x}:${edge.b.y}`), "edge end must be a junction");
+    assert.ok(edge.length > 0);
+  }
+});
+
+test("the NPC navigation graph is fully connected", () => {
+  const key = p => `${p.x}:${p.y}`;
+  const visited = new Set([key(junctions[0])]);
+  const queue = [junctions[0]];
+  while (queue.length) {
+    const current = queue.shift();
+    for (const edge of roadEdges) {
+      let next = null;
+      if (key(edge.a) === key(current)) next = edge.b;
+      else if (key(edge.b) === key(current)) next = edge.a;
+      if (next && !visited.has(key(next))) {
+        visited.add(key(next));
+        queue.push(next);
+      }
+    }
+  }
+  assert.equal(visited.size, junctions.length, "all junctions must be reachable");
+});
+
+test("road geometry is recognised at road centres", () => {
+  for (const road of verticalRoads) assert.equal(onRoad(road.x, 1200), true);
+  for (const road of horizontalRoads) assert.equal(onRoad(1200, road.y), true);
+  for (const road of connectorRoads) {
+    const x = (road.a.x + road.b.x) / 2;
+    const y = (road.a.y + road.b.y) / 2;
+    assert.equal(onRoad(x, y), true);
+  }
+});
+
+test("generated buildings stay inside the world and clear parks", () => {
+  assert.ok(buildings.length > 0);
+  for (const b of buildings) {
+    assert.ok(b.x >= 0 && b.y >= 0);
+    assert.ok(b.x + b.w <= WORLD.width && b.y + b.h <= WORLD.height);
+    for (const p of parks) {
+      const overlaps = b.x < p.x + p.w && b.x + b.w > p.x &&
+        b.y < p.y + p.h && b.y + b.h > p.y;
+      assert.equal(overlaps, false, `building ${b.id} overlaps a park`);
+    }
+  }
+});
