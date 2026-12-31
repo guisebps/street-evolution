@@ -81,6 +81,28 @@ export function buildVehicleMesh(type="sedan",color="#638a9a"){
   faces.push(face([[s*p.width*.49,-p.length*.2,5],[s*p.width*.49,p.length*.2,5],[s*p.width*.49,p.length*.2,8],[s*p.width*.49,-p.length*.2,8]],shade(color,.58),"details"));
  }
  for(const x of [-p.width*.5-1,p.width*.5+1])for(const y of [-p.length*.31,p.length*.31])faces.push(...wheel(x,y));
+ // Sculpted bonnet and boot highlights, body shut-lines and proper front fascia.
+ const half=p.width*.34,front=-p.length*.34,rear=p.length*.34;
+ faces.push(face([[-half,front,16],[half,front,16],[half*.82,-p.length*.49,15],[-half*.82,-p.length*.49,15]],shade(color,1.12),"details"));
+ faces.push(face([[-half*.9,rear,16],[half*.9,rear,16],[half,p.length*.48,15],[-half,p.length*.48,15]],shade(color,.82),"details"));
+ for(const side of [-1,1]){
+  const x=side*(p.width*.501);
+  // Fine door gaps and sill trim, deliberately separated from the window polygons.
+  faces.push(face([[x,-p.length*.18,7],[x,p.length*.17,7],[x,p.length*.17,7.8],[x,-p.length*.18,7.8]],"#263238","details"));
+  faces.push(face([[x,-p.length*.19,15],[x,-p.length*.17,15],[x,p.length*.17,15],[x,p.length*.19,15]],"#263238","details"));
+  faces.push(face([[x,-p.length*.48,8],[x,-p.length*.43,8],[x,-p.length*.43,10],[x,-p.length*.48,10]],"#d8e1df","details"));
+ }
+ // Layered grille, lower air intake and a readable rear registration plate.
+ faces.push(face([[-p.width*.22,-p.length*.522,7],[p.width*.22,-p.length*.522,7],[p.width*.22,-p.length*.522,10],[-p.width*.22,-p.length*.522,10]],"#11191d","details"));
+ for(let i=0;i<4;i++){
+  const z=7.6+i*.62;
+  faces.push(face([[-p.width*.19,-p.length*.526,z],[p.width*.19,-p.length*.526,z],[p.width*.19,-p.length*.526,z+.16],[-p.width*.19,-p.length*.526,z+.16]],"#657176","details"));
+ }
+ faces.push(face([[-p.width*.14,p.length*.519,7],[p.width*.14,p.length*.519,7],[p.width*.14,p.length*.519,10],[-p.width*.14,p.length*.519,10]],"#d7d9d2","details"));
+ // Aerial and subtle roof rails add silhouette detail to estate/van variants.
+ if(resolvedType==="wagon"||resolvedType==="van"){
+  faces.push(face([[-1,p.cabin.rr-5,p.cabin.roof+.5],[1,p.cabin.rr-5,p.cabin.roof+.5],[1,p.cabin.rr+3,p.cabin.roof+.5],[-1,p.cabin.rr+3,p.cabin.roof+.5]],"#202a2d","details"));
+ }
  return {type:resolvedType,color,width:p.width,length:p.length,faces};
 }
 export function drawVehicleMesh(ctx,car,screen,scale,relativeAngle,options={}){
