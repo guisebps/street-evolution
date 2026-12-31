@@ -7,13 +7,13 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const approach=(value,target,amount)=>value<target?Math.min(target,value+amount):Math.max(target,value-amount);
 
 export const VEHICLE_TUNING=Object.freeze({
-  acceleration:12,             // 1.2 m/s², deliberately progressive
-  reverseAcceleration:6,       // 0.6 m/s²
-  serviceBrakeDeceleration:48,// 4.8 m/s²
-  coastDeceleration:1.4,       // rolling + drivetrain resistance
+  acceleration:30,             // 3.0 m/s², original calibrated acceleration
+  reverseAcceleration:12,      // 1.2 m/s²
+  serviceBrakeDeceleration:72,// 7.2 m/s²
+  coastDeceleration:2.2,       // rolling + drivetrain resistance
   reverseCoastDeceleration:3.0,
-  topSpeed:180/0.36,           // 180 km/h in world units/s
-  reverseTopSpeed:22/0.36      // 22 km/h
+  topSpeed:220/0.36,           // 220 km/h in world units/s
+  reverseTopSpeed:28/0.36      // 28 km/h
 });
 
 export function speedKmh(worldUnitsPerSecond){
