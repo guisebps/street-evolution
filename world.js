@@ -165,7 +165,7 @@ function makeBlocks(){
     const industrial=d.id==="industrial"||d.id==="industrialEast"||d.id==="harbor";
     const depth=industrial?650:500;
     const length=industrial?560:400;
-    const frontageGap=92;
+    const frontageGap=220;
     const frontageStep=industrial?700:480;
     for(const road of verticalRoads){
       if(road.x<d.x-100||road.x>d.x+d.w+100)continue;
