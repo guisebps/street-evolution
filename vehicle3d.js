@@ -20,7 +20,8 @@ const profiles={
 };
 export const VEHICLE_TYPES=Object.freeze(Object.keys(profiles));
 export function buildVehicleMesh(type="sedan",color="#638a9a"){
- const p=profiles[type]||profiles.sedan,faces=[];
+ const resolvedType=profiles[type]?type:"sedan";
+ const p=profiles[resolvedType],faces=[];
  faces.push(...box(...p.body,color,shade(color,1.18),shade(color,.82)));
  const [x0,x1,y0,y1,z0,z1]=p.cabin;
  faces.push(...box(x0,x1,y0,y1,z0,z1,shade(color,.86),p.roof,shade(color,.72)));
@@ -34,7 +35,7 @@ export function buildVehicleMesh(type="sedan",color="#638a9a"){
   faces.push(...box(x-2,x+2,p.length*.5-9,p.length*.5-4,9,14,"#d94c43"));
  }
  for(const x of [-p.width*.5+.5,p.width*.5-.5])for(const y of [-p.length*.31,p.length*.31])faces.push(...wheel(x,y));
- return {type,color,width:p.width,length:p.length,faces};
+ return {type:resolvedType,color,width:p.width,length:p.length,faces};
 }
 export function drawVehicleMesh(ctx,car,screen,scale,relativeAngle,options={}){
  const mesh=buildVehicleMesh(car.modelType||options.type||"sedan",car.color||options.color||"#638a9a");
