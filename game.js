@@ -6,9 +6,9 @@ import {drawVehicleMesh} from "./vehicle3d.js";
 const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d"),mini=$("miniMap"),mctx=mini.getContext("2d"),full=$("fullMap"),fctx=full.getContext("2d");
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:1010,y:930},cameraZoom=1,cameraHeading=Math.PI/2;
+let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:2020,y:1860},cameraZoom=1,cameraHeading=Math.PI/2;
 const input={left:false,right:false,accelerate:false,brake:false,drift:false};
-const player={x:1010,y:930,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
+const player={x:2020,y:1860,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
 const traffic=createTraffic(32);
 let race=null,mode="free",barriers=[],toastTimer=0,steeringInput=0;
 function resize(){
@@ -87,7 +87,7 @@ function update(dt){
   $("raceProgress").style.width=(race.index/race.points.length*100)+"%";
  }
  // Smooth chase camera: position and heading ease independently to soften fast turns.
- const lookAhead=clamp(player.speed*.42,-42,118);
+ const lookAhead=clamp(player.speed*.42,-84,236);
  const cameraTargetX=player.x+Math.cos(player.angle)*lookAhead;
  const cameraTargetY=player.y+Math.sin(player.angle)*lookAhead;
  const cameraEase=1-Math.exp(-dt*3.2);
@@ -97,7 +97,7 @@ function update(dt){
  const targetZoom=1.08-clamp(Math.abs(player.speed)/900,0,.2);
  cameraZoom+=(targetZoom-cameraZoom)*(1-Math.exp(-dt*2.2));
  $("district").textContent="CIDADE 01 · "+districtAt(player.x,player.y);
- const displayedSpeed=speedKmh(player.speed);
+ const displayedSpeed=speedKmh(Math.hypot(player.vx,player.vy));
  $("speed").textContent=displayedSpeed;
  const magnitude=displayedSpeed;
  const gear=player.speed< -2?"R":magnitude<4?"N":magnitude<60?"1":magnitude<115?"2":magnitude<175?"3":magnitude<235?"4":"5";
@@ -369,9 +369,9 @@ function bindUI(){
 }
 function startRace(boss){
  mode=boss?"boss":"race";
- const points=boss?[[1010,390],[1640,390],[2250,930],[2940,1510],[1640,2110],[1010,1510]]:[[1010,930],[1640,930],[2250,1510],[1640,2110],[1010,2110],[420,1510]];
+ const points=boss?[[2020,780],[3280,780],[4500,1860],[5880,3020],[3280,4220],[2020,3020]]:[[2020,1860],[3280,1860],[4500,3020],[3280,4220],[2020,4220],[840,3020]];
  race={boss,points,index:0};
- barriers=boss?[{x:970,y:380,w:80,h:20},{x:2210,y:920,w:80,h:20},{x:1630,y:2050,w:20,h:80},{x:420,y:1450,w:20,h:80}]:[];
+ barriers=boss?[{x:1940,y:760,w:160,h:40},{x:4420,y:1840,w:160,h:40},{x:3260,y:4100,w:40,h:160},{x:840,y:2900,w:40,h:160}]:[];
  $("raceHud").classList.add("visible");$("raceTitle").textContent=boss?"BOSS CIRCUIT":"CORRIDA NORMAL";
  $("raceButton").textContent="SAIR DA CORRIDA";$("checkpointText").textContent=`CHECKPOINT 1/${points.length}`;$("raceProgress").style.width="0%";
  $("modeLabel").textContent=boss?"EVENTO BOSS · CIRCUITO FECHADO":"RACE MODE · TRÂNSITO ATIVO";
