@@ -18,7 +18,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Check JavaScript syntax
         run: |
-          for file in main.js game.js world.js traffic.js driving.js vehicle3d.js; do
+          for file in main.js game.js world.js traffic.js driving.js vehicle3d.js three-world.js; do
             node --check "$file"
           done
       - name: Check app entry files
@@ -27,6 +27,7 @@ jobs:
           test -f manifest.webmanifest
           test -f sw.js
           test -f vehicle3d.js
+          test -f three-world.js
           test -f icons/icon-192.svg
           test -f icons/icon-512.svg
           test -f tests/world.test.mjs
