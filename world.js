@@ -140,28 +140,38 @@ export function districtAt(x,y){
 }
 
 function makeBlocks(){
-  const xs=[0,...verticalRoads.map(r=>r.x),WORLD.width];
-  const ys=[0,...horizontalRoads.map(r=>r.y),WORLD.height];
   const out=[];
-  for(let ix=0;ix<xs.length-1;ix++) for(let iy=0;iy<ys.length-1;iy++){
-    const left=xs[ix]+(ix?verticalRoads[ix-1].width*.72:30);
-    const right=xs[ix+1]-(ix<verticalRoads.length?verticalRoads[ix].width*.72:30);
-    const top=ys[iy]+(iy?horizontalRoads[iy-1].width*.72:30);
-    const bottom=ys[iy+1]-(iy<horizontalRoads.length?horizontalRoads[iy].width*.72:30);
-    if(right-left<120||bottom-top<120)continue;
-    const cols=(right-left>440)?2:1, rows=(bottom-top>380)?2:1;
-    for(let cx=0;cx<cols;cx++)for(let cy=0;cy<rows;cy++){
-      const cellW=(right-left)/cols,cellH=(bottom-top)/rows;
-      const x=left+cx*cellW+17,y=top+cy*cellH+17,w=cellW-34,h=cellH-34;
-      const district=districtAt(x,y);
-      if(district==="SERRA DA EVOLUÇÃO")continue;
+  const occupied=[];
+  const overlaps=(x,y,w,h,r)=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y;
+  // Build independent urban parcels inside every district instead of relying on
+  // the old rectangular road-grid cells. This keeps the city populated after
+  // the world was expanded and lets irregular streets carve through blocks.
+  for(const d of districts){
+    if(d.id==="hills")continue;
+    const stepX=d.id==="industrial"||d.id==="industrialEast"?980:720;
+    const stepY=d.id==="industrial"||d.id==="industrialEast"?820:640;
+    const cols=Math.max(1,Math.floor((d.w-360)/stepX));
+    const rows=Math.max(1,Math.floor((d.h-340)/stepY));
+    for(let ix=0;ix<cols;ix++)for(let iy=0;iy<rows;iy++){
+      const seed=out.length+ix*31+iy*17+d.id.length*13;
+      const jitterX=((seed*37)%181)-90,jitterY=((seed*53)%151)-75;
+      const x=d.x+180+ix*stepX+jitterX;
+      const y=d.y+170+iy*stepY+jitterY;
+      const w=Math.min(stepX-150,330+((seed*19)%180));
+      const h=Math.min(stepY-140,260+((seed*29)%170));
+      if(x+w>d.x+d.w-80||y+h>d.y+d.h-80)continue;
+      if(verticalRoads.some(r=>Math.abs((x+w/2)-r.x)<r.width/2+55))continue;
+      if(horizontalRoads.some(r=>Math.abs((y+h/2)-r.y)<r.width/2+55))continue;
+      if(connectorRoads.some(r=>segmentTouchesRect(r.a,r.b,{x,y,w,h},r.width/2+42)))continue;
+      if(parks.some(p=>overlaps(x,y,w,h,p)))continue;
+      if(occupied.some(p=>overlaps(x,y,w,h,p)))continue;
       let type="house";
-      if(district.includes("INDUSTRIAL"))type="warehouse";
-      else if(district.includes("CENTRO"))type=(out.length%3===0?"tower":"shop");
-      else if(district.includes("COMERCIAL"))type="shop";
-      if(parks.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y))continue;
-      if(connectorRoads.some(r=>segmentTouchesRect(r.a,r.b,{x,y,w,h},r.width/2+22)))continue;
-      out.push({id:`b${out.length}`,x,y,w,h,type,district,seed:out.length});
+      if(d.id==="industrial"||d.id==="industrialEast")type="warehouse";
+      else if(d.id==="oldtown")type=seed%4===0?"tower":"shop";
+      else if(d.id==="retail"||d.id==="boulevard")type=seed%3===0?"tower":"shop";
+      else if(d.id==="harbor")type="warehouse";
+      out.push({id:`b${out.length}`,x,y,w,h,type,district:d.name,seed});
+      occupied.push({x,y,w,h});
     }
   }
   return out;
