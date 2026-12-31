@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const UNIT = 100;
 const v = n => n / UNIT;
@@ -96,6 +97,9 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
   const windowMaterial = new THREE.MeshStandardMaterial({ color: 0x9bb7b8, emissive: 0x263e43, emissiveIntensity: .16, metalness: .25, roughness: .28 });
   const windowGeometry = new THREE.BoxGeometry(.12, .17, .025);
   const windows = [];
+  const communityBuildings = [];
+  const assetLoader = new GLTFLoader();
+  const assetRoot = "https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models/";
   for (const b of buildings) {
     const w = v(b.w), d = v(b.h), x = v(b.x), z = v(b.y);
     const tall = b.type === "tower" ? 9 + b.seed % 4 : b.type === "warehouse" ? 3 : b.type === "shop" ? 5 : 4;
@@ -108,7 +112,12 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     roof.position.set(x + w / 2, h + .08, z + d / 2); roof.castShadow = true; scene.add(roof);
     const trim = new THREE.Mesh(new THREE.BoxGeometry(w * .92, .18, .08), new THREE.MeshStandardMaterial({ color: b.type === "shop" ? 0xd6a45e : 0x414e50 }));
     trim.position.set(x + w / 2, b.type === "shop" ? h * .72 : h * .83, z + d / 2 + d / 2 + .045); scene.add(trim);
-    if (b.type !== "warehouse") {
+    const useCommunityModel = Math.abs(b.seed) % 4 === 0;
+    if (useCommunityModel) {
+      const choices = b.type === "warehouse" ? ["industrial/galpao.glb","industrial/fabrica.glb","industrial/oficina.glb"] : b.type === "tower" ? ["residencial/predio_alto.glb","residencial/predio_apartamentos.glb","comercial/escritorio.glb"] : b.type === "shop" ? ["comercial/loja_esquina.glb","comercial/mercado.glb","comercial/restaurante.glb"] : ["residencial/casa_simples.glb","residencial/casa_media.glb","residencial/casa_sobrado.glb"];
+      communityBuildings.push({ path: choices[Math.abs(b.seed) % choices.length], x, z, w, d, h, fallback: [body, roof, trim] });
+    }
+    if (b.type !== "warehouse" && !useCommunityModel) {
       const cols = Math.max(2, Math.min(7, Math.floor(w / 1.25)));
       for (let row = 1; row < tall; row++) for (let col = 0; col < cols; col++) {
         const wx = x + (col + 1) * w / (cols + 1);
@@ -116,7 +125,7 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
         windows.push([wx, wy, z + d / 2 + .018]);
         windows.push([wx, wy, z - d / 2 - .018]);
       }
-    } else {
+    } else if (b.type === "warehouse" && !useCommunityModel) {
       for (let i = 0; i < 5; i++) {
         const shutter = new THREE.Mesh(new THREE.BoxGeometry(w * .12, 2.3, .035), new THREE.MeshStandardMaterial({ color: 0x39464a }));
         shutter.position.set(x + w * (.18 + i * .16), 1.45, z + d / 2 + .03); scene.add(shutter);
@@ -129,6 +138,24 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     windows.forEach(([x,y,z],i)=>{ dummy.position.set(x,y,z); dummy.updateMatrix(); instanced.setMatrixAt(i,dummy.matrix); });
     instanced.instanceMatrix.needsUpdate = true; scene.add(instanced);
   }
+
+  // Replace selected placeholder blocks with real community GLB architecture (CC0).
+  // Procedural geometry remains as an offline fallback if the model host is unavailable.
+  communityBuildings.forEach(item => {
+    assetLoader.load(assetRoot + item.path, gltf => {
+      const model = gltf.scene;
+      model.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3());
+      const scale = Math.min(item.w / Math.max(size.x, .01), item.d / Math.max(size.z, .01), item.h / Math.max(size.y, .01));
+      model.scale.setScalar(scale);
+      model.position.set(item.x + item.w / 2 - center.x * scale, -bounds.min.y * scale, item.z + item.d / 2 - center.z * scale);
+      model.traverse(node => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; } });
+      scene.add(model);
+      item.fallback.forEach(mesh => { mesh.visible = false; });
+    }, undefined, () => {});
+  });
 
   const parkMaterial = new THREE.MeshStandardMaterial({ color: 0x31583d, roughness: 1 });
   const pathMaterial = new THREE.MeshStandardMaterial({ color: 0xb9ad8e, roughness: 1 });
