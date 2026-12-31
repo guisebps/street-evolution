@@ -10,7 +10,7 @@ test("world dimensions and districts are valid", () => {
   assert.ok(WORLD.width > 0 && WORLD.height > 0);
   assert.ok(districts.length >= 5);
   assert.equal(districtAt(100, 100), "CENTRO ANTIGO");
-  assert.equal(districtAt(3000, 2500), "ZONA INDUSTRIAL");
+  assert.equal(districtAt(6000, 5000), "ZONA INDUSTRIAL");
 });
 
 test("every road edge joins two known junctions", () => {
