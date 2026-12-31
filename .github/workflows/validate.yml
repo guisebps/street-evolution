@@ -28,6 +28,7 @@ jobs:
           test -f sw.js
           test -f vehicle3d.js
           test -f city3d.js
+          grep -q '"./city3d.js"' sw.js
           test -f icons/icon-192.svg
           test -f icons/icon-512.svg
           test -f tests/world.test.mjs
