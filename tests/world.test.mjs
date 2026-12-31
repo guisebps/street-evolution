@@ -172,3 +172,12 @@ test("downtown spawn has nearby visible building fronts",()=>{
   );
   assert.equal(nearby,true,"the initial road should have buildings within the chase-camera view");
 });
+
+
+test("city infill density and building variety remain healthy", () => {
+  assert.ok(buildings.length >= 100, `expected a dense city, got ${buildings.length} buildings`);
+  const districtsWithBuildings = new Set(buildings.map(building => building.district));
+  assert.ok(districtsWithBuildings.size >= 7);
+  assert.ok(buildings.some(building => building.type === "tower"));
+  assert.ok(buildings.some(building => building.type === "warehouse"));
+});
