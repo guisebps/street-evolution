@@ -11,17 +11,17 @@ test("coordinate scale converts world velocity to real km/h",()=>{
  assert.equal(speedKmh(-100),36);
 });
 
-test("acceleration is gradual and corresponds to a progressive 1.2 m/s²",()=>{
+test("acceleration is gradual and corresponds to 3 m/s²",()=>{
  const p=car();
  updateVehicleMotion(p,controls({accelerate:true}),1);
- assert.equal(p.speed,12);
+ assert.equal(p.speed,30);
  assert.ok(p.vx>0);
  assert.equal(p.vy,0);
- assert.equal(speedKmh(p.speed),4);
+ assert.equal(speedKmh(p.speed),11);
 });
 
 test("top speed is calibrated to 220 km/h",()=>{
- assert.equal(speedKmh(VEHICLE_TUNING.topSpeed),180);
+ assert.equal(speedKmh(VEHICLE_TUNING.topSpeed),220);
 });
 
 test("brake first stops forward motion, then engages reverse",()=>{
@@ -29,7 +29,7 @@ test("brake first stops forward motion, then engages reverse",()=>{
  updateVehicleMotion(p,controls({brake:true}),2);
  assert.equal(p.speed,0);
  updateVehicleMotion(p,controls({brake:true}),1);
- assert.equal(p.speed,-6);
+ assert.equal(p.speed,-12);
 });
 
 test("accelerating while reversing first brings the car to a stop",()=>{
@@ -50,7 +50,7 @@ test("drift creates more lateral velocity than normal cornering",()=>{
 test("coasting reduces speed slowly through rolling resistance",()=>{
  const p=car({speed:100,vx:100});
  updateVehicleMotion(p,controls(),1);
- assert.ok(p.speed<100 && p.speed>96);
+ assert.equal(p.speed,97.8);
 });
 
 test("steering is speed-sensitive and yaw remains capped",()=>{
