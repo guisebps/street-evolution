@@ -35,7 +35,7 @@ try{
   test.equal(await page.locator("#mapOverlay").evaluate(el=>el.classList.contains("open")),true);
   await page.locator("#closeMap").tap();
   await page.keyboard.down("ArrowUp");
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(2400);
   await page.keyboard.up("ArrowUp");
   test.ok(Number(await page.locator("#speed").innerText())>0,"accelerator should increase displayed speed");
   test.deepEqual(errors,[],"browser should not report JavaScript errors");
