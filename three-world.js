@@ -129,11 +129,11 @@ export async function initThreeWorld(){
     playerRoot=makeFallbackCar(0x9b303b);scene.add(playerRoot);
     ready=true;
     const loaded=await loadCar();
-    if(loaded&&playerRoot){scene.remove(playerRoot);playerRoot=makeCar(0x9b303b);scene.add(playerRoot);}
+    if(loaded&&playerRoot){scene.remove(playerRoot);playerRoot=makeCar(0x9b303b);scene.add(playerRoot);trafficRoots=trafficRoots.map(old=>{scene.remove(old);const next=makeCar(0x687b82);scene.add(next);return next;});}
     window.dispatchEvent(new CustomEvent("street3d-ready",{detail:{communityModel:loaded}}));
     return true;
   }catch(error){
-    console.error("Street Evolution 3D renderer failed:",error);canvas.remove();ready=false;return false;
+    console.warn("Street Evolution 3D renderer unavailable; retaining Canvas fallback.",error);canvas.remove();ready=false;return false;
   }
 }
 export function updateThreeWorld(player,traffic,cameraHeading,dt){
