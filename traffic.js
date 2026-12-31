@@ -23,7 +23,7 @@ export function createTraffic(count=18){
       const next=spawnCandidate();
       const gap=cars.length?Math.min(...cars.map(other=>distance(next,other))):Infinity;
       if(gap>bestGap){bestGap=gap;best=next;}
-      if(gap>=48){candidate=next;break;}
+      if(gap>=92){candidate=next;break;}
     }
     candidate=candidate||best||spawnCandidate();
     const options=neighbors(candidate.to);
@@ -33,7 +33,7 @@ export function createTraffic(count=18){
     cars.push({...candidate,to:candidate.to,routeNext:target,
       speed:rand(52,88),currentSpeed:0,color:COLORS[i%COLORS.length],
       modelType:MODELS[i%MODELS.length],wait:rand(0,1.2),
-      length:24,width:13,routeSeed:i});
+      length:58,width:31,routeSeed:i});
   }
   return cars;
 }
@@ -47,9 +47,9 @@ export function updateTraffic(car,dt,player,traffic=[]){
     if(other===car)continue;
     const ox=other.x-car.x,oy=other.y-car.y;
     const ahead=ox*fx+oy*fy,lateral=Math.abs(ox*fy-oy*fx),gap=Math.hypot(ox,oy);
-    if(ahead>0&&ahead<135&&lateral<27){
-      desiredSpeed=Math.min(desiredSpeed,Math.max(0,(ahead-34)*1.05));
-    }else if(gap<43&&ahead>-12){
+    if(ahead>0&&ahead<230&&lateral<58){
+      desiredSpeed=Math.min(desiredSpeed,Math.max(0,(ahead-72)*1.05));
+    }else if(gap<78&&ahead>-20){
       // Yield near junctions and crossing traffic before the body meshes overlap.
       desiredSpeed=0;
     }
@@ -57,13 +57,13 @@ export function updateTraffic(car,dt,player,traffic=[]){
   if(player){
     const ox=player.x-car.x,oy=player.y-car.y;
     const ahead=ox*fx+oy*fy,lateral=Math.abs(ox*fy-oy*fx);
-    if(ahead>0&&ahead<145&&lateral<34)
-      desiredSpeed=Math.min(desiredSpeed,Math.max(0,(ahead-38)*.9));
+    if(ahead>0&&ahead<240&&lateral<62)
+      desiredSpeed=Math.min(desiredSpeed,Math.max(0,(ahead-78)*.9));
   }
   car.currentSpeed+=(desiredSpeed-car.currentSpeed)*Math.min(1,dt*4);
   const distanceToMove=car.currentSpeed*dt*.62;
   if(d<=distanceToMove+2){
-    const junctionBlocked=traffic.some(other=>other!==car&&Math.hypot(car.to.x-other.x,car.to.y-other.y)<34);
+    const junctionBlocked=traffic.some(other=>other!==car&&Math.hypot(car.to.x-other.x,car.to.y-other.y)<86);
     if(junctionBlocked){car.currentSpeed=0;car.wait=Math.max(car.wait,.12);return;}
     car.x=car.to.x;car.y=car.to.y;
     const previous=car.from,arrived=car.to;
@@ -75,7 +75,7 @@ export function updateTraffic(car,dt,player,traffic=[]){
     car.angle=Math.atan2(next.y-arrived.y,next.x-arrived.x);
   }else if(d>0.001){
     const nx=car.x+fx*distanceToMove,ny=car.y+fy*distanceToMove;
-    const blocked=traffic.some(other=>other!==car&&Math.hypot(nx-other.x,ny-other.y)<32);
+    const blocked=traffic.some(other=>other!==car&&Math.hypot(nx-other.x,ny-other.y)<72);
     if(blocked){car.currentSpeed=0;car.wait=Math.max(car.wait,.08);}
     else{car.x=nx;car.y=ny;car.angle=Math.atan2(dy,dx);}
   }
