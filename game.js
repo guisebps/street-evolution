@@ -368,7 +368,7 @@ function renderPerspective(){
    }
    // Rooftop parapet and a small sign break up otherwise flat building tops.
    const roofEdge=bottom.map(v=>({...v,z:height3d+3}));
-   projectedQuad(roofEdge,null,"#d1c5a366",1.2);
+   projectedQuad(roofEdge,"#59645e","#d1c5a366",1.2);
    if(b.type==="shop"&&b.w>130){
     const signX=b.x+b.w*.5,signY=b.y+b.h*.08;
     projectedQuad([{x:signX-22,y:signY,z:height3d*.72},{x:signX+22,y:signY,z:height3d*.72},{x:signX+22,y:signY,z:height3d*.9},{x:signX-22,y:signY,z:height3d*.9}],"#c18a56","#473d32",1);
