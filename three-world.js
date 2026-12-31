@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { WORLD, verticalRoads, horizontalRoads, connectorRoads, buildings, parks } from "./world.js";
 
-const MODEL_URLS = ["./assets/vehicles/sedan-01.glb", "https://models.vinish.dev/low-poly-cars/sedan-01.glb"];
+const MODEL_URL = "./assets/vehicles/sedan-01.glb";
 const UNIT = 10;
 const v = (n) => n / UNIT;
 let renderer, scene, camera, playerRoot, trafficRoots = [], carTemplate, ready = false;
@@ -83,15 +83,16 @@ function makeFallbackCar(color=0xb83b43){
   return root;
 }
 async function loadCar(){
+  // Source preview uses the procedural fallback; production builds set this flag
+  // only when the licensed GLB has been downloaded and bundled locally.
+  if(!window.__STREET_HAS_BUNDLED_SEDAN__)return false;
   try{
-    let gltf=null;
-    for(const url of MODEL_URLS){try{gltf=await new GLTFLoader().loadAsync(url);break;}catch(error){console.warn("Could not load vehicle asset:",url,error);}}
-    if(!gltf)throw new Error("No local or community sedan model could be loaded");
+    const gltf=await new GLTFLoader().loadAsync(MODEL_URL);
     carTemplate=gltf.scene;
     carTemplate.scale.setScalar(1);
     carTemplate.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
     return true;
-  }catch(error){console.warn("Street Evolution: community sedan GLB unavailable; using local 3D fallback.",error);return false;}
+  }catch(error){console.warn("Bundled community sedan could not be loaded; using local 3D fallback.",error);return false;}
 }
 function makeCar(color){
   const root=carTemplate?carTemplate.clone(true):makeFallbackCar(color);
