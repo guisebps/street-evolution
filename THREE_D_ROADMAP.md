@@ -1,6 +1,8 @@
 # Street Evolution — evolução para 3D real
 
 ## Estado da implementação
+- O mapa jogável foi reduzido de 5 km × 5 km para **3 km × 3 km**; os testes de mundo foram atualizados para validar a nova escala.
+- A geração procedural de edifícios foi densificada com lotes menores e intervalos mais curtos. A elevação do terreno fica explicitamente adiada para uma fase posterior.
 O jogo atual é mobile-first, Canvas 2D com projeção pseudo-3D, JavaScript ES modules e Capacitor Android. A condução, colisões, trânsito, corridas, mapa e HUD existentes devem manter-se operacionais durante a migração.
 
 ### Etapa gratuita inicial (concluída)
