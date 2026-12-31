@@ -85,6 +85,17 @@ function update(dt){
  toastTimer=Math.max(0,toastTimer-dt);
 }
 function worldTransform(c,xOffset,yOffset,scale=1){c.save();c.translate(xOffset,yOffset);c.scale(scale,scale);}
+function drawVehicle(c,x,y,angle,color,playerCar=false){
+ c.save();c.translate(x,y);c.rotate(angle);
+ c.fillStyle="#080d11";c.fillRect(-18,-12,38,25);
+ c.fillStyle=color;c.fillRect(-17,-10,34,20);
+ c.fillStyle="#1b303a";c.fillRect(-6,-8,14,16);
+ c.fillStyle="#a9c5cc";c.fillRect(7,-7,7,14);
+ c.fillStyle="#e9d8a4";c.fillRect(14,-8,3,4);c.fillRect(14,4,3,4);
+ c.fillStyle="#e46b58";c.fillRect(-17,-8,3,5);c.fillRect(-17,3,3,5);
+ if(playerCar){c.fillStyle="#f1d08a";c.fillRect(-3,-10,5,20);c.fillStyle="#fff4d0";c.fillRect(15,-7,2,4);c.fillRect(15,3,2,4);}
+ c.restore();
+}
 function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true){
  worldTransform(c,offsetX,offsetY,scale);
  c.fillStyle="#2d4638";c.fillRect(0,0,WORLD.width,WORLD.height);
@@ -152,13 +163,8 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
  if(race){
   race.points.forEach((p,i)=>{c.beginPath();c.arc(p[0],p[1],78,0,Math.PI*2);c.strokeStyle=i===race.index?"#ffe18a":"#ffe18a55";c.lineWidth=i===race.index?10:4;c.stroke();c.fillStyle="#ffe18a";c.font="bold 28px system-ui";c.fillText(String(i+1),p[0]-8,p[1]+10);});
  }
- if(includeCars){
-  for(const car of traffic){c.save();c.translate(car.x,car.y);c.rotate(car.angle);c.fillStyle="#11191c";c.fillRect(-15,-9,30,18);c.fillStyle=car.color;c.fillRect(-13,-8,26,16);c.fillStyle="#b9d1d6";c.fillRect(2,-6,8,12);c.restore();}
- }
- if(includePlayer){
-  c.save();c.translate(player.x,player.y);c.rotate(player.angle);
-  c.fillStyle="#080d11";c.fillRect(-20,-12,40,26);c.fillStyle="#bd4147";c.fillRect(-18,-11,36,22);c.fillStyle="#1d3948";c.fillRect(-7,-9,15,18);c.fillStyle="#ffe0a2";c.fillRect(13,-8,4,5);c.fillRect(13,3,4,5);c.restore();
- }
+ if(includeCars){for(const car of traffic)drawVehicle(c,car.x,car.y,car.angle,car.color,false);}
+ if(includePlayer)drawVehicle(c,player.x,player.y,player.angle,"#bd4147",true);
  c.restore();
 }
 function render(){
