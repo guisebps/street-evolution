@@ -47,7 +47,9 @@ export function speedKmh(worldUnitsPerSecond){
 function accelerationForSpeed(worldUnitsPerSecond,profile){
   const kmh=speedKmh(worldUnitsPerSecond);
   const band=profile.accelerationBands.find(item=>kmh<item.untilKmh)||profile.accelerationBands[profile.accelerationBands.length-1];
-  return band.metresPerSecondSquared*WORLD_UNITS_PER_METRE;
+  const launch=clamp(kmh/14,0,1);
+  const launchEase=0.62+0.38*(launch*launch*(3-2*launch));
+  return band.metresPerSecondSquared*launchEase*WORLD_UNITS_PER_METRE;
 }
 
 export function updateVehicleMotion(player,input,dt,profile=DEFAULT_VEHICLE_PROFILE){
