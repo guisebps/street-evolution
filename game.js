@@ -362,9 +362,10 @@ function renderPerspective(){
     const z0=height3d*v-height3d/(rows+1)*.2,z1=height3d*v+height3d/(rows+1)*.2;
     const front=[{x:x0,y:b.y,z:z0},{x:x1,y:b.y,z:z0},{x:x1,y:b.y,z:z1},{x:x0,y:b.y,z:z1}];
     projectedQuad(front,b.type==="warehouse"?"#34464a":"#a8c0bb","#26383a",.7);
-    const sideX=b.x+b.w;
-    const side=[{x:sideX,y:b.y+b.h*u-b.h/(cols+1)*.19,z:z0},{x:sideX,y:b.y+b.h*u+b.h/(cols+1)*.19,z:z0},{x:sideX,y:b.y+b.h*u+b.h/(cols+1)*.19,z:z1},{x:sideX,y:b.y+b.h*u-b.h/(cols+1)*.19,z:z1}];
-    projectedQuad(side,b.type==="warehouse"?"#34464a":"#91aaa8","#26383a",.7);
+    for(const sideX of [b.x,b.x+b.w]){
+     const side=[{x:sideX,y:b.y+b.h*u-b.h/(cols+1)*.19,z:z0},{x:sideX,y:b.y+b.h*u+b.h/(cols+1)*.19,z:z0},{x:sideX,y:b.y+b.h*u+b.h/(cols+1)*.19,z:z1},{x:sideX,y:b.y+b.h*u-b.h/(cols+1)*.19,z:z1}];
+     projectedQuad(side,b.type==="warehouse"?"#34464a":"#91aaa8","#26383a",.7);
+    }
    }
    // Rooftop parapet and a small sign break up otherwise flat building tops.
    const roofEdge=bottom.map(v=>({...v,z:height3d+3}));
