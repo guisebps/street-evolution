@@ -35,3 +35,17 @@ test("generated NPCs spawn along roads instead of stacked on junctions",()=>{
     assert.ok(Math.hypot(car.x-car.to.x,car.y-car.to.y)>10,"NPC should be clear of its next junction");
   }
 });
+
+test("NPC spawn positions keep a safe minimum gap",()=>{
+  const cars=createTraffic(32);
+  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)
+    assert.ok(Math.hypot(cars[i].x-cars[j].x,cars[i].y-cars[j].y)>=47,
+      "NPCs should not spawn on top of each other");
+});
+
+test("NPCs stop instead of moving into an occupied position",()=>{
+  const moving={x:100,y:100,from:{x:100,y:100},to:{x:300,y:100},angle:0,speed:80,currentSpeed:80,wait:0};
+  const blocker={x:125,y:100,from:{x:125,y:100},to:{x:300,y:100},angle:0,speed:80,currentSpeed:0,wait:0};
+  updateTraffic(moving,.1,null,[moving,blocker]);
+  assert.equal(moving.x,100);
+});
