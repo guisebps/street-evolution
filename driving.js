@@ -8,11 +8,11 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 export const VEHICLE_PROFILES=Object.freeze({
   corolla1998_16_manual:Object.freeze({
     id:"corolla1998_16_manual",
-    label:"Toyota Corolla 1.6 16v manual (1998)",
+    label:"Toyota Corolla 1.6 16v manual saloon (1998/99 reference)",
     engine:"4A-FE 1.6 16v",
     powerKw:81,
-    torqueNm:150,
-    massKg:1120,
+    torqueNm:142,
+    massKg:1140,
     maxSpeedKmh:150,
     zeroTo100KmhSeconds:10.2,
     accelerationBands:Object.freeze([
