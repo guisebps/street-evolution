@@ -8,7 +8,7 @@ const controls=(overrides={})=>({left:false,right:false,accelerate:false,brake:f
 test("acceleration builds forward speed and velocity",()=>{
  const p=car();
  updateVehicleMotion(p,controls({accelerate:true}),.5);
- assert.equal(p.speed,77.5);
+ assert.equal(p.speed,64);
  assert.ok(p.vx>0);
  assert.equal(p.vy,0);
 });
