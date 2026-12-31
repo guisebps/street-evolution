@@ -6,13 +6,15 @@
   "description": "Street Evolution mobile racing game",
   "scripts": {
     "build:web": "rm -rf dist && mkdir -p dist/icons && cp index.html style.css main.js game.js world.js traffic.js driving.js vehicle3d.js manifest.webmanifest sw.js dist/ && cp icons/*.svg dist/icons/",
-    "test:world": "node --test tests/*.test.mjs"
+    "test:world": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.2.1",
     "@capacitor/core": "9.2.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "9.2.1"
+    "@capacitor/cli": "9.2.1",
+    "playwright": "^1.58.2"
   }
 }
