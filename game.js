@@ -1,4 +1,4 @@
-import {WORLD,districtAt,verticalRoads,horizontalRoads,connectorRoads,buildings,parks} from "./world.js";
+import {WORLD,districtAt,verticalRoads,horizontalRoads,connectorRoads,buildings,parks,circleIntersectsRect,isWithinWorld} from "./world.js";
 import {createTraffic,updateTraffic} from "./traffic.js";
 
 const $=id=>document.getElementById(id);
@@ -27,13 +27,11 @@ function bindControls(){
  addEventListener("keydown",e=>{if(map[e.key]){input[map[e.key]]=true;e.preventDefault()}});
  addEventListener("keyup",e=>{if(map[e.key])input[map[e.key]]=false});
 }
-function pointInRect(x,y,b,pad=0){return x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.h+pad}
 function collision(x,y){
- if(x<22||y<22||x>WORLD.width-22||y>WORLD.height-22)return "limite da cidade";
- const building=buildings.find(b=>pointInRect(x,y,b,16));
- if(building)return "edifício";
- const barrier=barriers.find(b=>pointInRect(x,y,b,14));
- if(barrier)return "barreira";
+ // Test the car footprint, not only its centre, against the world and obstacles.
+ if(!isWithinWorld(x,y,18))return "limite da cidade";
+ if(buildings.some(b=>circleIntersectsRect(x,y,17,b)))return "edifício";
+ if(barriers.some(b=>circleIntersectsRect(x,y,15,b)))return "barreira";
  return null;
 }
 function update(dt){
