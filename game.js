@@ -316,6 +316,47 @@ function drawProjectedPark(park){
   ctx.fillStyle="#78905a";ctx.beginPath();ctx.arc(top.x-radius*.24,canopyY-radius*.25,radius*.48,0,Math.PI*2);ctx.fill();
  }
 }
+function drawStreetFurniture(){
+ // Streetlights are placed on alternating sides of major streets, with distance culling.
+ const lamp=(x,y,side)=>{
+  const base=perspectiveProject(x,y,0),top=perspectiveProject(x,y,82);
+  if(!base||!top||base.y<height*.30||base.y>height*1.12)return;
+  const s=clamp(240/(base.depth+90),.07,1.35);
+  ctx.strokeStyle="#263238";ctx.lineWidth=Math.max(1.2,4*s);
+  ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(top.x,top.y);ctx.stroke();
+  const armX=top.x+side*13*s,armY=top.y-3*s;
+  ctx.strokeStyle="#354348";ctx.lineWidth=Math.max(1,3*s);
+  ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.lineTo(armX,armY);ctx.stroke();
+  ctx.fillStyle="#f1d89a";ctx.beginPath();ctx.ellipse(armX,armY,Math.max(1.5,5*s),Math.max(1,2.4*s),0,0,Math.PI*2);ctx.fill();
+ };
+ for(const r of verticalRoads){
+  const first=Math.max(0,Math.floor((camera.y-2100)/520)*520);
+  for(let y=first;y<Math.min(WORLD.height,camera.y+2400);y+=520){
+   const side=((Math.floor(y/520)+Math.floor(r.x/300))%2)?1:-1;
+   lamp(r.x+side*(r.width/2+28),y,side);
+  }
+ }
+ for(const r of horizontalRoads){
+  const first=Math.max(0,Math.floor((camera.x-2100)/520)*520);
+  for(let x=first;x<Math.min(WORLD.width,camera.x+2400);x+=520){
+   const side=((Math.floor(x/520)+Math.floor(r.y/300))%2)?1:-1;
+   lamp(x,r.y+side*(r.width/2+28),side);
+  }
+ }
+ // Direction boards at selected junctions add road-reading cues without clutter.
+ const signs=[];
+ for(const v of verticalRoads)for(const h of horizontalRoads){
+  const p=perspectiveProject(v.x+v.width*.5+22,h.y+h.width*.5+20,0);
+  if(p&&p.depth<1250&&p.y>height*.34&&p.y<height*1.05)signs.push({x:p.x,y:p.y,depth:p.depth});
+ }
+ signs.sort((a,b)=>b.depth-a.depth);
+ for(const p of signs.slice(0,7)){
+  const s=clamp(210/(p.depth+110),.12,.8),w=34*s,h=13*s;
+  ctx.fillStyle="#245447";ctx.strokeStyle="#d8d1b5";ctx.lineWidth=Math.max(.7,1.2*s);
+  ctx.fillRect(p.x-w/2,p.y-h*2,w,h);ctx.strokeRect(p.x-w/2,p.y-h*2,w,h);
+  ctx.fillStyle="#f0e5c4";ctx.fillRect(p.x-w*.34,p.y-h*1.72,w*.68,Math.max(.7,h*.12));
+ }
+}
 function renderPerspective(){
  const sky=ctx.createLinearGradient(0,0,0,height*.55);sky.addColorStop(0,"#7c9aab");sky.addColorStop(.68,"#c0bba4");sky.addColorStop(1,"#65715f");
  ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
@@ -384,6 +425,7 @@ function renderPerspective(){
  for(const r of verticalRoads)roadStrip({x:r.x,y:0},{x:r.x,y:WORLD.height},r.width,r.kind);
  for(const r of horizontalRoads)roadStrip({x:0,y:r.y},{x:WORLD.width,y:r.y},r.width,r.kind);
  for(const r of connectorRoads)roadStrip(r.a,r.b,r.width,r.kind);
+ drawStreetFurniture();
  // Parks and trees add scale and recognizable landmarks beside the road network.
  for(const park of parks)drawProjectedPark(park);
  // Event barriers are drawn as projected warning boards across their closed street.
