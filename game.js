@@ -5,7 +5,7 @@ import {updateVehicleMotion} from "./driving.js";
 const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d"),mini=$("miniMap"),mctx=mini.getContext("2d"),full=$("fullMap"),fctx=full.getContext("2d");
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:1010,y:930},cameraZoom=1;
+let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:1010,y:930},cameraZoom=1,cameraHeading=Math.PI/2;
 const input={left:false,right:false,accelerate:false,brake:false,drift:false};
 const player={x:1010,y:930,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
 const traffic=createTraffic(14);
@@ -85,12 +85,14 @@ function update(dt){
   $("checkpointText").textContent=`CHECKPOINT ${Math.min(race.index+1,race.points.length)}/${race.points.length}`;
   $("raceProgress").style.width=(race.index/race.points.length*100)+"%";
  }
- // Camera eases toward a point ahead of the car; zoom widens slightly at speed.
+ // Smooth chase camera: position and heading ease independently to soften fast turns.
  const lookAhead=clamp(player.speed*.42,-42,118);
  const cameraTargetX=player.x+Math.cos(player.angle)*lookAhead;
  const cameraTargetY=player.y+Math.sin(player.angle)*lookAhead;
  const cameraEase=1-Math.exp(-dt*3.2);
  camera.x+=(cameraTargetX-camera.x)*cameraEase;camera.y+=(cameraTargetY-camera.y)*cameraEase;
+ const headingDelta=Math.atan2(Math.sin(player.angle-cameraHeading),Math.cos(player.angle-cameraHeading));
+ cameraHeading+=headingDelta*(1-Math.exp(-dt*4.4));
  const targetZoom=1.08-clamp(Math.abs(player.speed)/900,0,.2);
  cameraZoom+=(targetZoom-cameraZoom)*(1-Math.exp(-dt*2.2));
  $("district").textContent="CIDADE 01 · "+districtAt(player.x,player.y);
@@ -203,14 +205,16 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
  c.restore();
 }
 function perspectiveProject(x,y,z=0){
- const forwardX=Math.cos(player.angle),forwardY=Math.sin(player.angle);
+ const forwardX=Math.cos(cameraHeading),forwardY=Math.sin(cameraHeading);
  const rightX=-forwardY,rightY=forwardX;
- const cameraX=player.x-forwardX*112,cameraY=player.y-forwardY*112;
+ const cameraX=camera.x-forwardX*112,cameraY=camera.y-forwardY*112;
  const dx=x-cameraX,dy=y-cameraY;
  const depth=dx*forwardX+dy*forwardY;
  const lateral=dx*rightX+dy*rightY;
  if(depth<24||depth>2600||Math.abs(lateral)>1900)return null;
- const focal=Math.max(width*.88,420),horizon=height*.365,denom=depth+54;
+ const focal=Math.max(width*.88,420)*cameraZoom;
+ const speedFactor=clamp(Math.abs(player.speed)/260,0,1);
+ const horizon=height*(.365-speedFactor*.012),denom=depth+54;
  return {x:width*.5+lateral*focal/denom,y:horizon+(118-z)*focal/denom,depth};
 }
 function projectedQuad(points,fill,stroke=null,lineWidth=1){
