@@ -1,6 +1,7 @@
 import {WORLD,districtAt,verticalRoads,horizontalRoads,connectorRoads,buildings,parks,circleIntersectsRect,isWithinWorld} from "./world.js";
 import {createTraffic,updateTraffic} from "./traffic.js";
 import {updateVehicleMotion} from "./driving.js";
+import {drawVehicleMesh} from "./vehicle3d.js";
 
 const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d"),mini=$("miniMap"),mctx=mini.getContext("2d"),full=$("fullMap"),fctx=full.getContext("2d");
@@ -243,38 +244,11 @@ function roadStrip(a,b,roadWidth,kind){
   if(i%2===0)projectedQuad([{x:ax+nx*1.5,y:ay+ny*1.5},{x:bx+nx*1.5,y:by+ny*1.5},{x:bx-nx*1.5,y:by-ny*1.5},{x:ax-nx*1.5,y:ay-ny*1.5}],"#c9bd91");
  }
 }
-function drawPerspectiveVehicle(car,playerCar=false){
+function drawPerspectiveVehicle(car){
  const p=perspectiveProject(car.x,car.y,0);if(!p)return;
  const scale=clamp(230/(p.depth+90),.075,1.55);
- const w=(playerCar?44:34)*scale,h=(playerCar?76:58)*scale;
  if(p.y<height*.34||p.y>height*1.25)return;
- ctx.save();ctx.translate(p.x,p.y);
- ctx.rotate(-(car.angle-cameraHeading));
- ctx.fillStyle="#10171988";ctx.beginPath();ctx.ellipse(2,5,w*.68,h*.55,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#080d11";
- ctx.fillRect(-w*.58,-h*.35,w*.18,h*.31);ctx.fillRect(w*.40,-h*.35,w*.18,h*.31);
- ctx.fillRect(-w*.58,h*.12,w*.18,h*.31);ctx.fillRect(w*.40,h*.12,w*.18,h*.31);
- const body=car.color||"#638a9a";
- ctx.fillStyle="#151d20";
- ctx.beginPath();ctx.moveTo(-w*.48,-h*.47);ctx.lineTo(w*.48,-h*.47);ctx.lineTo(w*.62,h*.34);ctx.lineTo(w*.43,h*.48);ctx.lineTo(-w*.43,h*.48);ctx.lineTo(-w*.62,h*.34);ctx.closePath();ctx.fill();
- ctx.fillStyle=body;
- ctx.beginPath();ctx.moveTo(-w*.43,-h*.47);ctx.lineTo(w*.43,-h*.47);ctx.lineTo(w*.53,h*.28);ctx.lineTo(w*.39,h*.43);ctx.lineTo(-w*.39,h*.43);ctx.lineTo(-w*.53,h*.28);ctx.closePath();ctx.fill();
- ctx.fillStyle="#00000033";
- ctx.beginPath();ctx.moveTo(-w*.43,-h*.30);ctx.lineTo(-w*.53,h*.28);ctx.lineTo(-w*.39,h*.43);ctx.lineTo(-w*.28,h*.12);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(w*.43,-h*.30);ctx.lineTo(w*.53,h*.28);ctx.lineTo(w*.39,h*.43);ctx.lineTo(w*.28,h*.12);ctx.closePath();ctx.fill();
- ctx.fillStyle="#172b35";
- ctx.beginPath();ctx.moveTo(-w*.34,-h*.27);ctx.lineTo(w*.34,-h*.27);ctx.lineTo(w*.27,h*.17);ctx.lineTo(-w*.27,h*.17);ctx.closePath();ctx.fill();
- ctx.fillStyle="#496773";
- ctx.beginPath();ctx.moveTo(-w*.29,-h*.25);ctx.lineTo(w*.29,-h*.25);ctx.lineTo(w*.24,-h*.08);ctx.lineTo(-w*.24,-h*.08);ctx.closePath();ctx.fill();
- ctx.fillStyle="#233e49";
- ctx.beginPath();ctx.moveTo(-w*.24,h*.02);ctx.lineTo(w*.24,h*.02);ctx.lineTo(w*.27,h*.15);ctx.lineTo(-w*.27,h*.15);ctx.closePath();ctx.fill();
- ctx.strokeStyle="#a9c2c0aa";ctx.lineWidth=Math.max(.6,scale);
- ctx.beginPath();ctx.moveTo(-w*.29,-h*.25);ctx.lineTo(-w*.24,-h*.08);ctx.lineTo(w*.24,-h*.08);ctx.lineTo(w*.29,-h*.25);ctx.stroke();
- ctx.fillStyle="#252d30";ctx.fillRect(-w*.44,-h*.49,w*.88,h*.055);ctx.fillRect(-w*.43,h*.40,w*.86,h*.07);
- ctx.fillStyle="#f5e7b5";ctx.fillRect(-w*.39,-h*.47,w*.19,h*.055);ctx.fillRect(w*.20,-h*.47,w*.19,h*.055);
- ctx.fillStyle="#e95c50";ctx.fillRect(-w*.40,h*.34,w*.18,h*.07);ctx.fillRect(w*.22,h*.34,w*.18,h*.07);
- ctx.fillStyle="#ffffff55";ctx.fillRect(-w*.18,-h*.42,w*.36,h*.018);
- ctx.restore();
+ drawVehicleMesh(ctx,car,p,scale,-(car.angle-cameraHeading));
 }
 function drawProjectedPark(park){
  const corners=[
@@ -339,20 +313,12 @@ function renderPerspective(){
  for(const b of barriers)projectedQuad([{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}],"#d94e42","#f4d9a0",3);
  const visibleTraffic=traffic.map(car=>({car,projection:perspectiveProject(car.x,car.y,0)})).filter(item=>item.projection).sort((a,b)=>b.projection.depth-a.projection.depth);
  for(const item of visibleTraffic)drawPerspectiveVehicle(item.car,false);
- // Detailed player bonnet, windscreen edge, mirrors and lights anchor the chase camera.
- const playerScreen={x:width*.5,y:height*.81};
- ctx.save();ctx.translate(playerScreen.x,playerScreen.y);ctx.rotate(clamp(steeringInput*.1+player.yawRate*.06,-.2,.2));
- const carW=Math.min(width*.22,190),carH=Math.min(height*.19,150);
- ctx.fillStyle="#080d11";ctx.beginPath();ctx.moveTo(-carW*.54,carH*.24);ctx.lineTo(-carW*.48,-carH*.48);ctx.quadraticCurveTo(0,-carH*.68,carW*.48,-carH*.48);ctx.lineTo(carW*.54,carH*.24);ctx.quadraticCurveTo(0,carH*.34,-carW*.54,carH*.24);ctx.closePath();ctx.fill();
- ctx.fillStyle="#8e3039";ctx.beginPath();ctx.moveTo(-carW*.49,carH*.20);ctx.lineTo(-carW*.43,-carH*.46);ctx.quadraticCurveTo(0,-carH*.61,carW*.43,-carH*.46);ctx.lineTo(carW*.49,carH*.20);ctx.quadraticCurveTo(0,carH*.29,-carW*.49,carH*.20);ctx.closePath();ctx.fill();
- ctx.fillStyle="#bd4147";ctx.beginPath();ctx.moveTo(-carW*.39,-carH*.37);ctx.quadraticCurveTo(0,-carH*.54,carW*.39,-carH*.37);ctx.lineTo(carW*.46,carH*.12);ctx.quadraticCurveTo(0,carH*.22,-carW*.46,carH*.12);ctx.closePath();ctx.fill();
- ctx.fillStyle="#182e38";ctx.beginPath();ctx.moveTo(-carW*.31,-carH*.34);ctx.quadraticCurveTo(0,-carH*.48,carW*.31,-carH*.34);ctx.lineTo(carW*.34,-carH*.12);ctx.quadraticCurveTo(0,-carH*.06,-carW*.34,-carH*.12);ctx.closePath();ctx.fill();
- ctx.strokeStyle="#9bb6bd88";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-carW*.31,-carH*.34);ctx.quadraticCurveTo(0,-carH*.48,carW*.31,-carH*.34);ctx.stroke();
- ctx.fillStyle="#171f23";ctx.fillRect(-carW*.56,-carH*.28,carW*.10,carH*.12);ctx.fillRect(carW*.46,-carH*.28,carW*.10,carH*.12);
- ctx.fillStyle="#f2e7c4";ctx.fillRect(-carW*.43,carH*.05,carW*.12,carH*.045);ctx.fillRect(carW*.31,carH*.05,carW*.12,carH*.045);
- ctx.fillStyle=input.brake?"#ff3e36":"#8f3434";ctx.fillRect(-carW*.43,carH*.17,carW*.13,carH*.045);ctx.fillRect(carW*.30,carH*.17,carW*.13,carH*.045);
- ctx.fillStyle="#e9b86c";ctx.fillRect(-carW*.17,carH*.05,carW*.34,2);
- ctx.restore();
+ // Full player vehicle mesh: a 1998 Corolla XLi-inspired sedan.
+ const playerScreen={x:width*.5,y:height*.815};
+ const playerScale=Math.min(width*.0048,height*.0064,1.15);
+ drawVehicleMesh(ctx,{modelType:"corolla",color:"#9b303b"},playerScreen,playerScale,
+  clamp(steeringInput*.10+player.yawRate*.06,-.2,.2),
+  {type:"corolla",steering:steeringInput,brake:input.brake,perspective:.0018});
  // Subtle road-side vignette focuses attention on the vanishing point.
  const vignette=ctx.createLinearGradient(0,0,width,0);vignette.addColorStop(0,"#0a111b88");vignette.addColorStop(.2,"#0a111b00");vignette.addColorStop(.8,"#0a111b00");vignette.addColorStop(1,"#0a111b88");
  ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
