@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { WORLD, verticalRoads, horizontalRoads, connectorRoads, buildings, parks } from "./world.js";
 
-const MODEL_URL = "https://models.vinish.dev/low-poly-cars/sedan-01.glb";
+const MODEL_URLS = ["./assets/vehicles/sedan-01.glb", "https://models.vinish.dev/low-poly-cars/sedan-01.glb"];
 const UNIT = 10;
 const v = (n) => n / UNIT;
 let renderer, scene, camera, playerRoot, trafficRoots = [], carTemplate, ready = false;
@@ -84,7 +84,9 @@ function makeFallbackCar(color=0xb83b43){
 }
 async function loadCar(){
   try{
-    const gltf=await new GLTFLoader().loadAsync(MODEL_URL);
+    let gltf=null;
+    for(const url of MODEL_URLS){try{gltf=await new GLTFLoader().loadAsync(url);break;}catch(error){console.warn("Could not load vehicle asset:",url,error);}}
+    if(!gltf)throw new Error("No local or community sedan model could be loaded");
     carTemplate=gltf.scene;
     carTemplate.scale.setScalar(1);
     carTemplate.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
