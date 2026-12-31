@@ -6,30 +6,19 @@ const shade=(hex,f)=>{
 const face=(v,c,layer="body")=>({v,c,layer});
 function prism(x0,x1,y0,y1,z0,z1,color){
  const width=x1-x0,length=y1-y0,cx=(x0+x1)/2;
- // Twelve-point planform: tapered bumpers, rounded shoulders and fuller doors.
- const stations=[
-  [y0,.76],[y0+length*.09,.91],[y0+length*.22,.98],
-  [y0+length*.42,1],[y0+length*.68,1],
-  [y0+length*.86,.94],[y1-length*.07,.84],[y1,.72]
- ];
- const bottom=[],top=[];
- for(const [y,factor] of stations){
-  const half=width*.5*factor;
-  bottom.push([cx-half,y,z0],[cx+half,y,z0]);
-  const topHalf=half*.965;
-  top.push([cx-topHalf,y,z1],[cx+topHalf,y,z1]);
- }
+ // A tapered, twelve-station body shell with separate left and right flanks.
+ const stations=[[y0,.76],[y0+length*.09,.91],[y0+length*.22,.98],[y0+length*.42,1],[y0+length*.68,1],[y0+length*.86,.94],[y1-length*.07,.84],[y1,.72]];
+ const outline=stations.map(([y,f])=>[cx-width*.5*f,y,z0]).concat([...stations].reverse().map(([y,f])=>[cx+width*.5*f,y,z0]));
+ const top=outline.map(([x,y])=>[cx+(x-cx)*.965,y,z1]);
  const out=[];
- for(let i=0;i<stations.length;i++){
-  const j=(i+1)%stations.length;
-  out.push(face([bottom[i*2],bottom[i*2+1],top[i*2+1],top[i*2]],shade(color,.76)));
-  out.push(face([bottom[i*2+1],bottom[j*2+1],top[j*2+1],top[i*2+1]],shade(color,i%2?.83:.94)));
-  out.push(face([bottom[j*2+1],bottom[j*2],top[j*2],top[j*2+1]],shade(color,.7)));
+ for(let i=0;i<outline.length;i++){
+  const j=(i+1)%outline.length;
+  const shadeFactor=i<stations.length?.78:(i<stations.length*2?.88:.76);
+  out.push(face([outline[i],outline[j],top[j],top[i]],shade(color,shadeFactor)));
  }
- out.push(face(top,shade(color,1.16)),face([...bottom].reverse(),shade(color,.56)));
- // A narrow shoulder highlight follows the full body length.
+ out.push(face(top,shade(color,1.16)),face([...outline].reverse(),shade(color,.56)));
  for(const side of [-1,1]){
-  const points=stations.map(([y,factor])=>[cx+side*width*.5*factor*.98,y,z1-.8]);
+  const points=stations.map(([y,f])=>[cx+side*width*.5*f*.98,y,z1-.8]);
   for(let i=1;i<points.length;i++)out.push(face([points[i-1],[points[i-1][0],points[i-1][1],points[i-1][2]+.65],[points[i][0],points[i][1],points[i][2]+.65],points[i]],shade(color,1.28),"details"));
  }
  return out;
