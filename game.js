@@ -4,7 +4,7 @@ import {createTraffic,updateTraffic} from "./traffic.js";
 const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d"),mini=$("miniMap"),mctx=mini.getContext("2d"),full=$("fullMap"),fctx=full.getContext("2d");
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:1010,y:930};
+let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:1010,y:930},cameraZoom=1;
 const input={left:false,right:false,accelerate:false,brake:false,drift:false};
 const player={x:1010,y:930,angle:Math.PI/2,speed:0,vx:0,vy:0,damage:0,driftScore:0};
 const traffic=createTraffic(14);
@@ -86,7 +86,14 @@ function update(dt){
   $("checkpointText").textContent=`CHECKPOINT ${Math.min(race.index+1,race.points.length)}/${race.points.length}`;
   $("raceProgress").style.width=(race.index/race.points.length*100)+"%";
  }
- camera.x+=(player.x-camera.x)*Math.min(1,dt*4);camera.y+=(player.y-camera.y)*Math.min(1,dt*4);
+ // Camera eases toward a point ahead of the car; zoom widens slightly at speed.
+ const lookAhead=clamp(player.speed*.42,-42,118);
+ const cameraTargetX=player.x+Math.cos(player.angle)*lookAhead;
+ const cameraTargetY=player.y+Math.sin(player.angle)*lookAhead;
+ const cameraEase=1-Math.exp(-dt*3.2);
+ camera.x+=(cameraTargetX-camera.x)*cameraEase;camera.y+=(cameraTargetY-camera.y)*cameraEase;
+ const targetZoom=1.08-clamp(Math.abs(player.speed)/900,0,.2);
+ cameraZoom+=(targetZoom-cameraZoom)*(1-Math.exp(-dt*2.2));
  $("district").textContent="CIDADE 01 · "+districtAt(player.x,player.y);
  $("speed").textContent=Math.round(Math.abs(player.speed));
  const magnitude=Math.abs(player.speed);
@@ -103,7 +110,11 @@ function drawVehicle(c,x,y,angle,color,playerCar=false){
  c.fillStyle="#a9c5cc";c.fillRect(7,-7,7,14);
  c.fillStyle="#e9d8a4";c.fillRect(14,-8,3,4);c.fillRect(14,4,3,4);
  c.fillStyle="#e46b58";c.fillRect(-17,-8,3,5);c.fillRect(-17,3,3,5);
- if(playerCar){c.fillStyle="#f1d08a";c.fillRect(-3,-10,5,20);c.fillStyle="#fff4d0";c.fillRect(15,-7,2,4);c.fillRect(15,3,2,4);}
+ if(playerCar){
+  c.fillStyle="#f1d08a";c.fillRect(-3,-10,5,20);
+  c.fillStyle="#fff4d0";c.fillRect(15,-7,2,4);c.fillRect(15,3,2,4);
+  c.fillStyle=input.brake?"#ff3e36":"#8c3434";c.fillRect(-18,-9,3,6);c.fillRect(-18,3,3,6);
+ }
  c.restore();
 }
 function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true){
@@ -178,7 +189,7 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
  c.restore();
 }
 function render(){
- ctx.clearRect(0,0,width,height);ctx.save();ctx.translate(width/2-camera.x,height/2-camera.y);drawCity(ctx,0,0,1,true,true);ctx.restore();
+ ctx.clearRect(0,0,width,height);ctx.save();ctx.translate(width/2,height/2);ctx.scale(cameraZoom,cameraZoom);ctx.translate(-camera.x,-camera.y);drawCity(ctx,0,0,1,true,true);ctx.restore();
  mctx.clearRect(0,0,300,240);drawCity(mctx,0,0,.0833,false,true);
  // Player marker points in the direction of travel; a frame shows the camera area.
  mctx.save();mctx.translate(player.x*.0833,player.y*.0833);mctx.rotate(player.angle);
