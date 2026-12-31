@@ -34,6 +34,8 @@ try{
   await page.locator("#closeMap").tap();
   await page.locator('[data-control="accelerate"]').dispatchEvent("pointerdown",{pointerId:1,pointerType:"touch",isPrimary:true});
   await page.waitForTimeout(650);
+  const debug=await page.evaluate(()=>({speed:window.__streetEvolutionDebug?.player.speed,vx:window.__streetEvolutionDebug?.player.vx,vy:window.__streetEvolutionDebug?.player.vy,accelerate:window.__streetEvolutionDebug?.input.accelerate}));
+  process.stdout.write("Accelerator diagnostic: "+JSON.stringify(debug)+"\\n");
   await page.locator('[data-control="accelerate"]').dispatchEvent("pointerup",{pointerId:1,pointerType:"touch",isPrimary:true});
   test.ok(Number(await page.locator("#speed").innerText())>0,"accelerator should increase displayed speed");
   test.deepEqual(errors,[],"browser should not report JavaScript errors");
