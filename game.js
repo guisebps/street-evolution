@@ -305,6 +305,26 @@ function renderPerspective(){
    ctx.beginPath();ctx.moveTo(bp[0].x,bp[0].y);ctx.lineTo(bp[1].x,bp[1].y);ctx.lineTo(tp[1].x,tp[1].y);ctx.lineTo(tp[0].x,tp[0].y);ctx.closePath();ctx.fillStyle="#253033";ctx.fill();
    ctx.beginPath();ctx.moveTo(bp[1].x,bp[1].y);ctx.lineTo(bp[2].x,bp[2].y);ctx.lineTo(tp[2].x,tp[2].y);ctx.lineTo(tp[1].x,tp[1].y);ctx.closePath();ctx.fillStyle="#303c3d";ctx.fill();
    ctx.beginPath();for(let i=0;i<4;i++){const p=tp[i];if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}ctx.closePath();ctx.fillStyle=tint;ctx.fill();
+   // Repeated facade windows give the city readable architectural scale.
+   const rows=b.type==="warehouse"?2:Math.max(2,Math.min(4,Math.floor(height3d/27)));
+   const cols=b.type==="warehouse"?5:Math.max(2,Math.min(5,Math.floor(b.w/48)));
+   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+    const u=(col+1)/(cols+1),v=(row+1)/(rows+1);
+    const x0=b.x+b.w*u-b.w/(cols+1)*.19,x1=b.x+b.w*u+b.w/(cols+1)*.19;
+    const z0=height3d*v-height3d/(rows+1)*.2,z1=height3d*v+height3d/(rows+1)*.2;
+    const front=[{x:x0,y:b.y,z:z0},{x:x1,y:b.y,z:z0},{x:x1,y:b.y,z:z1},{x:x0,y:b.y,z:z1}];
+    projectedQuad(front,b.type==="warehouse"?"#34464a":"#a8c0bb","#26383a",.7);
+    const sideX=b.x+b.w;
+    const side=[{x:sideX,y:b.y+b.h*u-b.h/(cols+1)*.19,z:z0},{x:sideX,y:b.y+b.h*u+b.h/(cols+1)*.19,z:z0},{x:sideX,y:b.y+b.h*u+b.h/(cols+1)*.19,z:z1},{x:sideX,y:b.y+b.h*u-b.h/(cols+1)*.19,z:z1}];
+    projectedQuad(side,b.type==="warehouse"?"#34464a":"#91aaa8","#26383a",.7);
+   }
+   // Rooftop parapet and a small sign break up otherwise flat building tops.
+   const roofEdge=bottom.map(v=>({...v,z:height3d+3}));
+   projectedQuad(roofEdge,null,"#d1c5a366",1.2);
+   if(b.type==="shop"&&b.w>130){
+    const signX=b.x+b.w*.5,signY=b.y+b.h*.08;
+    projectedQuad([{x:signX-22,y:signY,z:height3d*.72},{x:signX+22,y:signY,z:height3d*.72},{x:signX+22,y:signY,z:height3d*.9},{x:signX-22,y:signY,z:height3d*.9}],"#c18a56","#473d32",1);
+   }
   }
  }
  for(const r of verticalRoads)roadStrip({x:r.x,y:0},{x:r.x,y:WORLD.height},r.width,r.kind);
