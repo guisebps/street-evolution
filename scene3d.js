@@ -100,6 +100,11 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
   const communityBuildings = [];
   const assetLoader = new GLTFLoader();
   const assetRoot = "https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/7936e2e069c0dee5804eff67b023a3f982af415d/models/";
+  const assetPromises = new Map();
+  const loadAsset = path => {
+    if (!assetPromises.has(path)) assetPromises.set(path, new Promise((resolve, reject) => assetLoader.load(assetRoot + path, gltf => resolve(gltf.scene), undefined, reject)));
+    return assetPromises.get(path);
+  };
   for (const b of buildings) {
     const w = v(b.w), d = v(b.h), x = v(b.x), z = v(b.y);
     const tall = b.type === "tower" ? 9 + b.seed % 4 : b.type === "warehouse" ? 3 : b.type === "shop" ? 5 : 4;
@@ -142,8 +147,8 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
   // Replace selected placeholder blocks with real community GLB architecture (CC0).
   // Procedural geometry remains as an offline fallback if the model host is unavailable.
   communityBuildings.forEach(item => {
-    assetLoader.load(assetRoot + item.path, gltf => {
-      const model = gltf.scene;
+    loadAsset(item.path).then(source => {
+      const model = source.clone(true);
       model.updateMatrixWorld(true);
       const bounds = new THREE.Box3().setFromObject(model);
       const size = bounds.getSize(new THREE.Vector3());
@@ -154,7 +159,7 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
       model.traverse(node => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; } });
       scene.add(model);
       item.fallback.forEach(mesh => { mesh.visible = false; });
-    }, undefined, () => {});
+    }).catch(() => {});
   });
 
   const parkMaterial = new THREE.MeshStandardMaterial({ color: 0x31583d, roughness: 1 });
@@ -181,15 +186,15 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     const crown=new THREE.Mesh(crownGeo,leafMaterials[Math.floor((x+z)*3)%3]);crown.position.set(x,1.12*s,z);crown.scale.setScalar(s);crown.castShadow=true;scene.add(crown);
     if(i%4===0){
       const path=vegetationPaths[Math.floor(i/4)%vegetationPaths.length];
-      assetLoader.load(assetRoot+path,gltf=>{
-        const model=gltf.scene;model.updateMatrixWorld(true);
+      loadAsset(path).then(source=>{
+        const model=source.clone(true);model.updateMatrixWorld(true);
         const bounds=new THREE.Box3().setFromObject(model);
         const size=bounds.getSize(new THREE.Vector3());
         const scale=3.1/Math.max(size.y,.01);
         model.scale.setScalar(scale);model.position.set(x,-bounds.min.y*scale,z);
         model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
         scene.add(model);trunk.visible=false;crown.visible=false;
-      },undefined,()=>{});
+      }).catch(()=>{});
     }
   }
 
@@ -197,7 +202,7 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
   const trafficCars = [];
   const trafficAssetPaths = ["veiculos/carro.glb","veiculos/carro_eletrico.glb","veiculos/taxi.glb","veiculos/onibus.glb","veiculos/caminhao.glb"];
   const trafficModels = new Map();
-  trafficAssetPaths.forEach(path => assetLoader.load(assetRoot + path, gltf => trafficModels.set(path, gltf.scene), undefined, () => {}));
+  trafficAssetPaths.forEach(path => loadAsset(path).then(source => trafficModels.set(path, source)).catch(() => {}));
   const resize = () => { const width = window.innerWidth, height = window.innerHeight; renderer.setSize(width,height,false); camera.aspect=width/height; camera.updateProjectionMatrix(); };
   window.addEventListener("resize",resize); resize();
 
