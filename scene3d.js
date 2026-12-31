@@ -174,9 +174,23 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     trees.push([x,z,.72+(i%5)*.11]);
   }
   const trunkGeo=new THREE.CylinderGeometry(.055,.075,.65,6), crownGeo=new THREE.ConeGeometry(.58,1.35,7);
-  for(const [x,z,s] of trees){
+  const vegetationPaths=["vegetacao/araucaria.glb","vegetacao/ipe_amarelo.glb","vegetacao/buriti.glb"];
+  for(let i=0;i<trees.length;i++){
+    const [x,z,s]=trees[i];
     const trunk=new THREE.Mesh(trunkGeo,trunkMaterial);trunk.position.set(x,.34*s,z);trunk.scale.setScalar(s);scene.add(trunk);
     const crown=new THREE.Mesh(crownGeo,leafMaterials[Math.floor((x+z)*3)%3]);crown.position.set(x,1.12*s,z);crown.scale.setScalar(s);crown.castShadow=true;scene.add(crown);
+    if(i%4===0){
+      const path=vegetationPaths[Math.floor(i/4)%vegetationPaths.length];
+      assetLoader.load(assetRoot+path,gltf=>{
+        const model=gltf.scene;model.updateMatrixWorld(true);
+        const bounds=new THREE.Box3().setFromObject(model);
+        const size=bounds.getSize(new THREE.Vector3());
+        const scale=3.1/Math.max(size.y,.01);
+        model.scale.setScalar(scale);model.position.set(x,-bounds.min.y*scale,z);
+        model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
+        scene.add(model);trunk.visible=false;crown.visible=false;
+      },undefined,()=>{});
+    }
   }
 
   const playerCar = makeCar(0x9b303b, true); scene.add(playerCar);
