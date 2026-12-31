@@ -8,7 +8,7 @@ test("the player Corolla mesh has body, cabin, bumpers, lights and four wheels",
  assert.ok(mesh.faces.length>=25);
  assert.equal(mesh.width,31);
  assert.equal(mesh.length,58);
- assert.ok(mesh.faces.some(face=>face.c==="#9b303b"));
+ assert.equal(mesh.color,"#9b303b");
 });
 
 test("NPC vehicle profiles provide visibly different body proportions",()=>{
