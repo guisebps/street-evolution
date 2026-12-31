@@ -1,5 +1,5 @@
 {
-  "appId": "com.street-evolution.game",
+  "appId": "com.streetevolution.game",
   "appName": "Street Evolution",
   "webDir": "dist",
   "bundledWebRuntime": false,
