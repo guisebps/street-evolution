@@ -14,7 +14,7 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
-          for file in main.js game.js world.js traffic.js driving.js; do
+          for file in main.js game.js world.js traffic.js driving.js vehicle3d.js; do
             node --check "$file"
           done
       - name: Check app entry files
@@ -22,6 +22,7 @@ jobs:
           test -f index.html
           test -f manifest.webmanifest
           test -f sw.js
+          test -f vehicle3d.js
           test -f icons/icon-192.svg
           test -f icons/icon-512.svg
           test -f tests/world.test.mjs
