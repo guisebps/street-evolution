@@ -117,11 +117,12 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
       for (let row = 1; row < tall; row++) for (let col = 0; col < cols; col++) {
         const wx = x + (col + 1) * w / (cols + 1);
         const wy = row * h / tall;
-        windows.push([wx, wy, z + d / 2 + .018, 0]);
-        windows.push([wx, wy, z - d / 2 - .018, 0]);
+        // Place glazing on the actual outer faces of the building footprint.
+        windows.push([wx, wy, z + d + .025, 0]);
+        windows.push([wx, wy, z - .025, 0]);
         const wz = z + (col + 1) * d / (cols + 1);
-        windows.push([x + w / 2 + .018, wy, wz, Math.PI / 2]);
-        windows.push([x - w / 2 - .018, wy, wz, Math.PI / 2]);
+        windows.push([x + w + .025, wy, wz, Math.PI / 2]);
+        windows.push([x - .025, wy, wz, Math.PI / 2]);
       }
     } else if (b.type === "warehouse" && !useCommunityModel) {
       for (let i = 0; i < 5; i++) {
