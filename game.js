@@ -315,7 +315,7 @@ function renderPerspective(){
  for(const item of visibleTraffic)drawPerspectiveVehicle(item.car,false);
  // Full player vehicle mesh: a 1998 Corolla XLi-inspired sedan.
  const playerScreen={x:width*.5,y:height*.815};
- const playerScale=Math.min(width*.0048,height*.0064,1.15);
+ const playerScale=Math.min(width*.0055,height*.008,2.0);
  drawVehicleMesh(ctx,{modelType:"corolla",color:"#9b303b"},playerScreen,playerScale,
   clamp(steeringInput*.10+player.yawRate*.06,-.2,.2),
   {type:"corolla",steering:steeringInput,brake:input.brake,perspective:.0018});
