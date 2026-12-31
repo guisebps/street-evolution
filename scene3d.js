@@ -99,7 +99,7 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
   const windows = [];
   const communityBuildings = [];
   const assetLoader = new GLTFLoader();
-  const assetRoot = "https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models/";
+  const assetRoot = "https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/7936e2e069c0dee5804eff67b023a3f982af415d/models/";
   for (const b of buildings) {
     const w = v(b.w), d = v(b.h), x = v(b.x), z = v(b.y);
     const tall = b.type === "tower" ? 9 + b.seed % 4 : b.type === "warehouse" ? 3 : b.type === "shop" ? 5 : 4;
