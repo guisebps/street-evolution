@@ -1,4 +1,4 @@
-const CACHE="street-evolution-v5";
+const CACHE="street-evolution-v6";
 const FILES=["./","./index.html","./style.css","./main.js","./game.js","./world.js","./traffic.js","./driving.js","./vehicle3d.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg"];
 
 self.addEventListener("install",event=>{
