@@ -433,7 +433,7 @@ function startRace(boss){
 }
 function stopRace(){mode="free";race=null;barriers=[];$("raceHud").classList.remove("visible");$("raceButton").textContent="CORRIDA NORMAL";$("modeLabel").textContent="FREE ROAM · EXPLORAÇÃO LIVRE";say("Regressaste ao Free Roam.");}
 function say(message){$("toast").textContent=message;toastTimer=2.8;}
-function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);render();updateThreeWorld(player,traffic,cameraHeading,dt);requestAnimationFrame(loop);}
+function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);render();updateThreeWorld(player,traffic,cameraHeading,dt,steeringInput);requestAnimationFrame(loop);}
 bindControls();bindUI();resize();
 initThreeWorld().then(ok=>{if(ok)say("Renderização 3D ativa · cenário 3D carregado.");}).catch(error=>console.error("3D init:",error));
 requestAnimationFrame(loop);
