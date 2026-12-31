@@ -13,6 +13,8 @@ const input={left:false,right:false,accelerate:false,brake:false,drift:false};
 const player={x:2020*MAP_SCALE_X,y:1860*MAP_SCALE_Y,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
 if(location.hostname==="127.0.0.1")window.__streetEvolutionDebug={player,input};
 const traffic=createTraffic(32);
+const miniStaticCanvas=document.createElement("canvas");miniStaticCanvas.width=300;miniStaticCanvas.height=240;
+const miniStaticContext=miniStaticCanvas.getContext("2d");let miniStaticReady=false;
 let race=null,mode="free",barriers=[],toastTimer=0,steeringInput=0;
 function resize(){
  dpr=Math.min(devicePixelRatio||1,2);width=innerWidth;height=innerHeight;
@@ -253,9 +255,14 @@ function projectedQuad(points,fill,stroke=null,lineWidth=1){
 function roadStrip(a,b,roadWidth,kind){
  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<1)return;
  const nx=-dy/len,ny=dx/len,steps=Math.max(1,Math.ceil(len/180));
+ const forwardX=Math.cos(cameraHeading),forwardY=Math.sin(cameraHeading),rightX=-forwardY,rightY=forwardX;
+ const cameraX=camera.x-forwardX*112,cameraY=camera.y-forwardY*112;
  for(let i=steps-1;i>=0;i--){
   const t0=i/steps,t1=(i+1)/steps;
   const ax=a.x+dx*t0,ay=a.y+dy*t0,bx=a.x+dx*t1,by=a.y+dy*t1;
+  const mx=(ax+bx)*.5-cameraX,my=(ay+by)*.5-cameraY;
+  const depth=mx*forwardX+my*forwardY,lateral=mx*rightX+my*rightY;
+  if(depth<0||depth>2700||Math.abs(lateral)>2200)continue;
   const half=roadWidth*.5,outer=half+10;
   const quad=(w)=>[
    {x:ax+nx*w,y:ay+ny*w},{x:bx+nx*w,y:by+ny*w},
@@ -392,7 +399,9 @@ function render(){
  ctx.clearRect(0,0,width,height);renderPerspective();
  const miniScale=Math.min(300/WORLD.width,240/WORLD.height);
  const miniOffsetX=(300-WORLD.width*miniScale)/2;
- mctx.clearRect(0,0,300,240);drawCity(mctx,miniOffsetX,0,miniScale,false,true);
+ if(!miniStaticReady){drawCity(miniStaticContext,miniOffsetX,0,miniScale,false,false);miniStaticReady=true;}
+ mctx.clearRect(0,0,300,240);mctx.drawImage(miniStaticCanvas,0,0);
+ for(const car of traffic){mctx.fillStyle=car.color;mctx.beginPath();mctx.arc(miniOffsetX+car.x*miniScale,car.y*miniScale,1.25,0,Math.PI*2);mctx.fill();}
  // Player marker points in the direction of travel; a frame shows the camera area.
  mctx.save();mctx.translate(miniOffsetX+player.x*miniScale,player.y*miniScale);mctx.rotate(player.angle);
  mctx.fillStyle="#ffe18a";mctx.strokeStyle="#101820";mctx.lineWidth=2;mctx.beginPath();mctx.moveTo(8,0);mctx.lineTo(-5,-5);mctx.lineTo(-5,5);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();
