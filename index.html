@@ -2,10 +2,15 @@
 <html lang="pt-PT">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#111a20">
-  <title>Street Evolution — Cidade 02</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="Street Evolution — jogo de corridas e exploração urbana.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Street Evolution</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <canvas id="game" aria-label="Street Evolution"></canvas>
@@ -21,24 +26,20 @@
       <div class="muted" id="gear">N · NEUTRO</div>
     </section>
   </header>
-
   <aside class="right-tools">
     <button class="ui-button" id="mapButton">MAPA</button>
     <button class="ui-button" id="raceButton">CORRIDA NORMAL</button>
     <button class="ui-button" id="bossButton">EVENTO BOSS</button>
   </aside>
-
   <div class="race-hud panel" id="raceHud">
     <div id="raceTitle">CORRIDA</div>
     <div id="checkpointText">A aguardar partida</div>
     <div class="progress"><i id="raceProgress"></i></div>
   </div>
-
-  <div class="minimap panel">
+  <button class="minimap panel" id="miniMapButton" aria-label="Abrir mapa completo">
     <canvas id="miniMap" width="300" height="240"></canvas>
-    <span>MAPA · CIDADE 01</span>
-  </div>
-
+    <span>MAPA · TOCAR PARA ABRIR</span>
+  </button>
   <div class="controls">
     <div class="steering">
       <button class="control" data-control="left">◀</button>
@@ -50,14 +51,12 @@
       <button class="control small-control accelerate" data-control="accelerate">ACELERAR</button>
     </div>
   </div>
-  <div id="toast" class="toast">Explora a cidade · Usa MAPA para consultar o traçado</div>
-
+  <div id="toast" class="toast">Explora a cidade · Usa o minimapa para consultar o traçado</div>
   <div class="map-overlay" id="mapOverlay">
     <div class="map-header"><strong>MAPA DA CIDADE 01</strong><button class="ui-button" id="closeMap">FECHAR ✕</button></div>
     <div class="map-frame"><canvas id="fullMap"></canvas></div>
-    <p>Mapa de desenvolvimento · Estradas, bairros, edifícios, parques, NPCs e circuitos.</p>
+    <p>Mapa da cidade · Estradas, bairros, edifícios, parques, NPCs e circuitos.</p>
   </div>
-
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="./main.js"></script>
 </body>
 </html>
