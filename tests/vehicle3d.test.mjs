@@ -30,3 +30,10 @@ test("vehicle meshes expose separate glass, details and visible wheel layers",()
  assert.ok(layers.has("wheel"));
  assert.ok(mesh.faces.filter(part=>part.layer==="wheel").length>=48);
 });
+
+test("front and rear roof glazing remains visible from the chase camera",()=>{
+ const mesh=buildVehicleMesh("corolla","#9b303b");
+ const glass=mesh.faces.filter(part=>part.layer==="glass");
+ assert.ok(glass.length>=6);
+ assert.ok(glass.some(part=>part.v.every(point=>point[2]>29)));
+});
