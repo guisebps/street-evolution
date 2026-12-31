@@ -69,11 +69,26 @@ function update(dt){
  const grip=drifting?2.4:5.2;
  player.vx+=(targetVX-player.vx)*Math.min(1,grip*dt);player.vy+=(targetVY-player.vy)*Math.min(1,grip*dt);
  let nx=player.x+player.vx*dt,ny=player.y+player.vy*dt;
- const impact=collision(nx,ny);
- if(impact){player.speed*=.55;player.damage=clamp(player.damage+Math.min(18,player.speed*.04),0,100);player.vx*=-.2;player.vy*=-.2;say("Impacto: "+impact);}
+ // Resolve impacts per axis so the car does not get trapped inside a building.
+ let impact=collision(nx,player.y);
+ if(impact){nx=player.x;player.vx*=-.24;player.speed*=.78;}
+ const sideImpact=collision(nx,ny);
+ if(sideImpact){ny=player.y;player.vy*=-.24;player.speed*=.78;impact=impact||sideImpact;}
+ if(impact){player.damage=clamp(player.damage+Math.max(1,player.speed*.025),0,100);say("Impacto: "+impact);}
  player.x=clamp(nx,22,WORLD.width-22);player.y=clamp(ny,22,WORLD.height-22);
+ // Traffic is solid: contact transfers momentum and costs speed.
+ for(const car of traffic){
+  updateTraffic(car,dt,player);
+  const dx=player.x-car.x,dy=player.y-car.y,gap=Math.hypot(dx,dy),minimum=29;
+  if(gap<minimum&&gap>0.001){
+   const nx=dx/gap,ny=dy/gap,overlap=minimum-gap;
+   player.x+=nx*overlap;player.y+=ny*overlap;
+   player.vx=player.vx*.48+nx*34;player.vy=player.vy*.48+ny*34;
+   player.speed*=.72;player.damage=clamp(player.damage+2.5,0,100);
+   if(!player.lastTrafficHit||performance.now()-player.lastTrafficHit>900){say("Colisão com trânsito!");player.lastTrafficHit=performance.now();}
+  }
+ }
  if(drifting)player.driftScore+=player.speed*dt*.12;
- for(const car of traffic)updateTraffic(car,dt,player);
  if(race){
   const target=race.points[race.index];
   if(Math.hypot(player.x-target[0],player.y-target[1])<76){
@@ -156,7 +171,12 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
 }
 function render(){
  ctx.clearRect(0,0,width,height);ctx.save();ctx.translate(width/2-camera.x,height/2-camera.y);drawCity(ctx,0,0,1,true,true);ctx.restore();
- mctx.clearRect(0,0,300,240);drawCity(mctx,0,0,.0833,false,true);mctx.fillStyle="#fff";mctx.beginPath();mctx.arc(player.x*.0833,player.y*.0833,5,0,Math.PI*2);mctx.fill();
+ mctx.clearRect(0,0,300,240);drawCity(mctx,0,0,.0833,false,true);
+ // Player marker points in the direction of travel; a frame shows the camera area.
+ mctx.save();mctx.translate(player.x*.0833,player.y*.0833);mctx.rotate(player.angle);
+ mctx.fillStyle="#ffe18a";mctx.strokeStyle="#101820";mctx.lineWidth=2;mctx.beginPath();mctx.moveTo(8,0);mctx.lineTo(-5,-5);mctx.lineTo(-5,5);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();
+ const viewW=Math.min(300,width*.0833),viewH=Math.min(240,height*.0833);
+ mctx.strokeStyle="#ffffffaa";mctx.lineWidth=1.5;mctx.strokeRect(clamp(camera.x*.0833-viewW/2,0,300-viewW),clamp(camera.y*.0833-viewH/2,0,240-viewH),viewW,viewH);
 }
 function drawFullMap(){
  const r=full.getBoundingClientRect();if(!r.width)return;
@@ -165,6 +185,7 @@ function drawFullMap(){
 }
 function bindUI(){
  $("mapButton").onclick=()=>{$("mapOverlay").classList.add("open");resize();drawFullMap();};
+ $("miniMapButton").onclick=()=>$("mapButton").click();
  $("closeMap").onclick=()=>$("mapOverlay").classList.remove("open");
  $("raceButton").onclick=()=>mode==="free"?startRace(false):stopRace();
  $("bossButton").onclick=()=>mode==="boss"?stopRace():startRace(true);
