@@ -43,7 +43,7 @@ function buildCity(){
   // One instanced draw call for the whole building population.
   const geometry=new THREE.BoxGeometry(1,1,1);
   const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,vertexColors:true});
-  cityBuildingTargets=buildings.filter((b,i)=>b.type==="shop"&&i%11===0).slice(0,28);
+  cityBuildingTargets=buildings.filter((b,i)=>b.type==="shop"&&i%11===0).slice(0,12);
   const heroSet=new Set(cityBuildingTargets);
   const blocks=new THREE.InstancedMesh(geometry,material,buildings.length);
   const dummy=new THREE.Object3D();
@@ -106,14 +106,14 @@ async function loadCityAssets(){
     // Real-scale street furniture: a restrained number of lamps and signals.
     let lampCount=0;
     for(const road of verticalRoads){
-      for(let y=900;y<WORLD.height&&lampCount<36;y+=1800){
+      for(let y=900;y<WORLD.height&&lampCount<16;y+=1800){
         const root=streetLight.clone(true);
         root.position.set(v(road.x+road.width/2+32),0,v(y));
         root.rotation.y=Math.PI/2;scene.add(root);lampCount++;
       }
     }
     for(const road of horizontalRoads){
-      for(let x=900;x<WORLD.width&&lampCount<54;x+=1800){
+      for(let x=900;x<WORLD.width&&lampCount<24;x+=1800){
         const root=streetLight.clone(true);
         root.position.set(v(x),0,v(road.y+road.width/2+32));
         scene.add(root);lampCount++;
@@ -121,7 +121,7 @@ async function loadCityAssets(){
     }
     let signalCount=0;
     for(const vertical of verticalRoads)for(const horizontal of horizontalRoads){
-      if(signalCount>=12)break;
+      if(signalCount>=6)break;
       if((signalCount%2)===0){
         const root=signal.clone(true);
         root.position.set(v(vertical.x+vertical.width/2+35),0,v(horizontal.y+horizontal.width/2+35));
