@@ -31,3 +31,10 @@ The following 12 models are by vinish.dev and released under Creative Commons At
 Source: https://vinish.dev/free-3d-models/low-poly-cars
 
 Attribution: "Low Poly Car models" by vinish.dev (https://vinish.dev/free-3d-models/low-poly-cars), CC BY 4.0.
+
+## Player hero vehicle
+
+- **1990s Sedan** — Grab3D, CC0 1.0 (public domain).
+- Source: https://grab3d.com/models/vehicles/1990s-sedan/
+- 19,368 triangles, 2K PBR textures, 4.67 m long.
+- Used as the current textured 1990s player-sedan placeholder while a downloadable exact Corolla E100/E110 model is sourced.
