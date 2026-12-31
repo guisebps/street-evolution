@@ -1,47 +1,37 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { buildVehicleMesh } from "./vehicle3d.js";
 
 const UNIT = 100;
 const v = n => n / UNIT;
 const color = value => new THREE.Color(value);
 
-function makeCar(bodyColor, player = false) {
+function makeCar(bodyColor, player = false, type = player ? "corolla" : "sedan") {
   const car = new THREE.Group();
-  const paint = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: .48, roughness: .34 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x18242b, metalness: .25, roughness: .32 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x294653, metalness: .35, roughness: .2 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x101416, roughness: .92 });
-  const alloy = new THREE.MeshStandardMaterial({ color: 0x9ca8a9, metalness: .8, roughness: .25 });
-  const add = (geometry, material, x, y, z, parent = car) => {
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh);
-    return mesh;
-  };
-  add(new THREE.BoxGeometry(1.82, .48, 4.25), paint, 0, .66, 0);
-  add(new THREE.BoxGeometry(1.7, .12, 3.6), dark, 0, .39, 0);
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, .68, 2.12), paint);
-  cabin.position.set(0, 1.18, -.05); cabin.castShadow = true; car.add(cabin);
-  add(new THREE.BoxGeometry(1.43, .48, 1.98), glass, 0, 1.2, -.05);
-  add(new THREE.BoxGeometry(1.52, .08, 2.18), paint, 0, 1.55, -.05);
-  add(new THREE.BoxGeometry(1.86, .16, .16), dark, 0, .55, 2.12);
-  add(new THREE.BoxGeometry(1.86, .16, .16), dark, 0, .55, -2.12);
-  const head = new THREE.MeshStandardMaterial({ color: 0xffe6ad, emissive: 0x5a3b16, emissiveIntensity: .65 });
-  const tail = new THREE.MeshStandardMaterial({ color: 0xc8322d, emissive: 0x4a0808, emissiveIntensity: .4 });
-  for (const side of [-1, 1]) {
-    add(new THREE.BoxGeometry(.24, .12, .08), head, side * .68, .72, 2.14);
-    add(new THREE.BoxGeometry(.25, .14, .08), tail, side * .68, .72, -2.14);
-    const wheel = add(new THREE.CylinderGeometry(.37, .37, .22, 16), rubber, side * .91, .39, 1.32);
-    wheel.rotation.z = Math.PI / 2;
-    const hub = add(new THREE.CylinderGeometry(.19, .19, .235, 12), alloy, side * .91, .39, 1.32);
-    hub.rotation.z = Math.PI / 2;
-    const rear = add(new THREE.CylinderGeometry(.37, .37, .22, 16), rubber, side * .91, .39, -1.32);
-    rear.rotation.z = Math.PI / 2;
-    const rearHub = add(new THREE.CylinderGeometry(.19, .19, .235, 12), alloy, side * .91, .39, -1.32);
-    rearHub.rotation.z = Math.PI / 2;
+  const hex = "#" + Number(bodyColor).toString(16).padStart(6, "0");
+  const model = buildVehicleMesh(type, hex);
+  const positions = [], colors = [];
+  for (const face of model.faces) {
+    const points = face.v;
+    const c = new THREE.Color(face.c);
+    for (let i = 1; i < points.length - 1; i++) {
+      for (const p of [points[0], points[i], points[i + 1]]) {
+        // vehicle3d uses X=width, Y=length (front is negative), Z=height.
+        // Convert to Three.js X=width, Y=height, Z=length.
+        positions.push(p[0] / 14, p[2] / 14, -p[1] / 14);
+        colors.push(c.r, c.g, c.b);
+      }
+    }
   }
-  if (player) {
-    add(new THREE.BoxGeometry(.045, .025, 3.2), new THREE.MeshStandardMaterial({ color: 0xe7c58c }), 0, 1.59, -.02);
-  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: .48, metalness: .18, flatShading: true
+  });
+  const shell = new THREE.Mesh(geometry, material);
+  shell.castShadow = true; shell.receiveShadow = true; car.add(shell);
   return car;
 }
 
@@ -242,26 +232,7 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     }
   }).catch(() => {});
 
-  const playerCar = makeCar(0x9b303b, true); scene.add(playerCar);
-  let playerCommunityModel = null;
-  // Use the community pack hosted on raw.githubusercontent.com. Its CORS
-  // headers permit browser loading; third-party hosts without CORS are excluded.
-  const loadPlayerModel = () => {
-    loadAsset("veiculos/carro.glb").then(source => {
-      const model = source.clone(true);
-      model.updateMatrixWorld(true);
-      const bounds = new THREE.Box3().setFromObject(model);
-      const size = bounds.getSize(new THREE.Vector3());
-      const scale = 4.2 / Math.max(size.z, .01);
-      model.scale.setScalar(scale);
-      model.position.y = -bounds.min.y * scale;
-      model.traverse(node => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; } });
-      playerCommunityModel = model;
-      scene.add(model);
-      playerCar.visible = false;
-    }).catch(() => {});
-  };
-  loadPlayerModel();
+  const playerCar = makeCar(0x9b303b, true, "corolla"); scene.add(playerCar);
   const trafficCars = [];
   const trafficAssetPaths = ["veiculos/carro.glb","veiculos/carro_eletrico.glb","veiculos/taxi.glb","veiculos/onibus.glb","veiculos/caminhao.glb"];
   const trafficModels = new Map();
@@ -271,10 +242,9 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
 
   function update(player, traffic, steering = 0, braking = false) {
     const px=v(player.x), pz=v(player.y), heading=player.angle;
-    const activePlayerCar = playerCommunityModel || playerCar;
-    activePlayerCar.position.set(px,0,pz);
-    activePlayerCar.rotation.y = playerCommunityModel ? -Math.PI/2 - heading : Math.PI/2 - heading;
-    activePlayerCar.rotation.z = Math.max(-.035,Math.min(.035,steering*.025));
+    playerCar.position.set(px,0,pz);
+    playerCar.rotation.y = Math.PI/2 - heading;
+    playerCar.rotation.z = Math.max(-.035,Math.min(.035,steering*.025));
     traffic.forEach((car,index)=>{
       let model=trafficCars[index];
       const assetPath=trafficAssetPaths[index % trafficAssetPaths.length];
