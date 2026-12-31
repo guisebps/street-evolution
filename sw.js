@@ -1,4 +1,4 @@
-const CACHE="street-evolution-v10";
+const CACHE="street-evolution-v11";
 const FILES=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg"];
 
 self.addEventListener("install",event=>{
@@ -16,9 +16,10 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
   if(event.request.method!=="GET")return;
   const url=new URL(event.request.url);
-  if(url.origin!==location.origin)return;
+  const communityModel = url.hostname==="raw.githubusercontent.com" && url.pathname.startsWith("/kayquer/kit-cidade-lowpoly/");
+  if(url.origin!==location.origin && !communityModel)return;
   event.respondWith(
-    fetch(event.request).then(response=>{
+    caches.match(event.request).then(cached=>cached || fetch(event.request)).then(response=>{
       if(response.ok){
         const copy=response.clone();
         caches.open(CACHE).then(cache=>cache.put(event.request,copy));
