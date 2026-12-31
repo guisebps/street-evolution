@@ -165,12 +165,15 @@ function makeCar(type="sedan",color=0x687b82){
   }
   return root;
 }
-function syncCar(root,car,angle,dt){
+function syncCar(root,car,angle,dt,steering=0){
   root.position.set(v(car.x),0,v(car.y));
   root.rotation.y=Math.PI/2-angle;
-  const speed=Math.hypot(car.vx||0,car.vy||0)/UNIT;
+  const speed=car.currentSpeed!==undefined?Math.abs(car.currentSpeed)/UNIT:Math.hypot(car.vx||0,car.vy||0)/UNIT;
   root.traverse(o=>{
-    if(o.name&&/wheel/i.test(o.name))o.rotation.x-=speed*dt/.34;
+    if(o.name&&/wheel/i.test(o.name)){
+      o.rotation.x-=speed*dt/.34;
+      if(/fl|fr|front/i.test(o.name))o.rotation.y=clamp(steering*.38,-.38,.38);
+    }
   });
 }
 export async function initThreeWorld(){
@@ -199,11 +202,11 @@ export async function initThreeWorld(){
     console.warn("Street Evolution 3D renderer unavailable; retaining Canvas fallback.",error);canvas.remove();ready=false;return false;
   }
 }
-export function updateThreeWorld(player,traffic,cameraHeading,dt){
+export function updateThreeWorld(player,traffic,cameraHeading,dt,steering=0){
   latestTraffic=traffic;
   if(!ready||!renderer)return;
   if(!playerRoot)return;
-  syncCar(playerRoot,player,player.angle,dt);
+  syncCar(playerRoot,player,player.angle,dt,steering);
   while(trafficRoots.length<traffic.length){const car=traffic[trafficRoots.length];const root=makeCar(car.modelType,new THREE.Color(car.color).getHex());scene.add(root);trafficRoots.push(root);}
   traffic.forEach((car,i)=>{const root=trafficRoots[i];syncCar(root,car,car.angle,dt);});
   const fx=Math.cos(cameraHeading),fz=Math.sin(cameraHeading);
