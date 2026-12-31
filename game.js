@@ -58,13 +58,19 @@ function update(dt){
   updateTraffic(car,dt,player,traffic);
   const dx=player.x-car.x,dy=player.y-car.y,gap=Math.hypot(dx,dy),minimum=29;
   if(gap<minimum&&gap>0.001){
-   const nx=dx/gap,ny=dy/gap,overlap=minimum-gap;
-   player.x+=nx*overlap;player.y+=ny*overlap;
-   player.vx=player.vx*.48+nx*34;player.vy=player.vy*.48+ny*34;
+   const normalX=dx/gap,normalY=dy/gap,overlap=minimum-gap;
+   const candidateX=player.x+normalX*overlap,candidateY=player.y+normalY*overlap;
+   // Traffic separation must not push the player through a wall or outside the map.
+   if(!collision(candidateX,candidateY)){player.x=candidateX;player.y=candidateY;}
+   else{player.vx*=-.2;player.vy*=-.2;}
+   player.vx=player.vx*.48+normalX*34;player.vy=player.vy*.48+normalY*34;
    const headingX=Math.cos(player.angle),headingY=Math.sin(player.angle);
-   const impactSide=headingX*ny-headingY*nx;
+   const impactSide=headingX*normalY-headingY*normalX;
    player.yawRate+=clamp(impactSide*.16,-.16,.16)*3;
-   player.speed*=.72;player.damage=clamp(player.damage+2.5,0,100);
+   const trafficSpeed=(car.currentSpeed||car.speed)*.62;
+   const relativeSpeed=Math.hypot(player.vx-Math.cos(car.angle)*trafficSpeed,player.vy-Math.sin(car.angle)*trafficSpeed);
+   player.speed*=clamp(.84-relativeSpeed*.0015,.58,.82);
+   player.damage=clamp(player.damage+clamp(relativeSpeed*.055,1.5,8),0,100);
    if(!player.lastTrafficHit||performance.now()-player.lastTrafficHit>900){say("Colisão com trânsito!");player.lastTrafficHit=performance.now();}
   }
  }
