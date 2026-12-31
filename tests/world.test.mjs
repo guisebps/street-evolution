@@ -10,7 +10,7 @@ test("world dimensions and districts are valid", () => {
   assert.ok(WORLD.width > 0 && WORLD.height > 0);
   assert.ok(districts.length >= 5);
   assert.equal(districtAt(100, 100), "CENTRO ANTIGO");
-  assert.equal(districtAt(6000, 5000), "ZONA INDUSTRIAL");
+  assert.equal(districtAt(42000, 30000), "SERRA DA EVOLUÇÃO");
 });
 
 test("every road edge joins two known junctions", () => {
@@ -70,6 +70,7 @@ test("generated buildings stay inside the world and clear parks", () => {
 test("expanded road network includes motorway, scenic bends and a roundabout", () => {
   assert.ok(connectorRoads.some(road => road.kind === "motorway"));
   assert.ok(connectorRoads.some(road => road.kind === "scenic"));
+  assert.ok(connectorRoads.some(road => road.kind === "mountain"));
   assert.ok(connectorRoads.some(road => road.kind === "roundabout"));
   assert.ok(connectorRoads.filter(road => road.kind === "motorway").length >= 6);
   assert.ok(connectorRoads.filter(road => road.kind === "roundabout").length >= 8);
@@ -106,12 +107,29 @@ test("world bounds keep the complete vehicle footprint inside the map", () => {
 });
 
 test("expanded city adds long arterials and new connected districts", () => {
-  assert.equal(WORLD.width, 9600);
-  assert.equal(WORLD.height, 8000);
+  assert.equal(WORLD.width, 50000);
+  assert.equal(WORLD.height, 50000);
   assert.ok(verticalRoads.length >= 7);
   assert.ok(horizontalRoads.length >= 6);
   assert.ok(connectorRoads.length >= 7);
   assert.ok(districts.some(d => d.name === "ESTRADA NACIONAL"));
+  assert.ok(districts.some(d => d.name === "SERRA DA EVOLUÇÃO"));
+  assert.ok(connectorRoads.filter(road => road.kind === "mountain").length >= 60);
   assert.ok(districts.some(d => d.name === "PORTO INDUSTRIAL"));
   assert.ok(roadEdges.some(edge => edge.length > 700), "new long routes should support high-speed driving");
+});
+
+test("the playable map is exactly five kilometres by five kilometres", () => {
+  assert.equal(WORLD.width / 10, 5000);
+  assert.equal(WORLD.height / 10, 5000);
+});
+
+test("mountain pass is a continuous winding road linked to the main network", () => {
+  const mountain = connectorRoads.filter(road => road.kind === "mountain");
+  assert.ok(mountain.length >= 60);
+  const keys = new Set(junctions.map(node => `${node.x}:${node.y}`));
+  for (const road of mountain) {
+    assert.ok(keys.has(`${road.a.x}:${road.a.y}`));
+    assert.ok(keys.has(`${road.b.x}:${road.b.y}`));
+  }
 });
