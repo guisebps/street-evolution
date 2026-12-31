@@ -46,3 +46,25 @@ test("coasting gradually reduces forward speed",()=>{
  updateVehicleMotion(p,controls(),.5);
  assert.equal(p.speed,85);
 });
+
+test("high-speed steering is capped instead of snapping the car around",()=>{
+ const p=car({speed:285,vx:285});
+ updateVehicleMotion(p,controls({right:true}),.5);
+ assert.ok(p.yawRate>0&&p.yawRate<=1.16);
+ assert.ok(p.angle<=.58);
+});
+
+test("steering direction reverses while backing up",()=>{
+ const p=car({speed:-70,vx:-70});
+ updateVehicleMotion(p,controls({right:true}),.1);
+ assert.ok(p.yawRate<0);
+ assert.ok(p.angle<0);
+});
+
+test("yaw settles smoothly after the steering control is released",()=>{
+ const p=car({speed:180,vx:180});
+ updateVehicleMotion(p,controls({right:true}),.1);
+ const before=p.yawRate;
+ updateVehicleMotion(p,controls(),.1);
+ assert.ok(p.yawRate>=0&&p.yawRate<before);
+});
