@@ -144,6 +144,7 @@ function makeBlocks(){
   const occupied=[];
   const overlaps=(x,y,w,h,r)=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y;
   // Dense, human-scale urban parcels keep buildings close to the streets.
+  // Smaller footprints are tuned for readable facades at normal driving distance.
   for(const d of districts){
     if(d.id==="hills")continue;
     const industrial=d.id==="industrial"||d.id==="industrialEast"||d.id==="harbor";
