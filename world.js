@@ -115,3 +115,17 @@ export function onRoad(x,y){
 export function buildingAt(x,y,radius=0){
   return buildings.find(b=>x+radius>b.x&&x-radius<b.x+b.w&&y+radius>b.y&&y-radius<b.y+b.h);
 }
+
+
+/** True when a circular vehicle footprint overlaps an axis-aligned obstacle. */
+export function circleIntersectsRect(x,y,radius,rect){
+  const nearestX=Math.max(rect.x,Math.min(x,rect.x+rect.w));
+  const nearestY=Math.max(rect.y,Math.min(y,rect.y+rect.h));
+  const dx=x-nearestX,dy=y-nearestY;
+  return dx*dx+dy*dy<radius*radius;
+}
+
+/** Keep the complete vehicle footprint inside the playable world. */
+export function isWithinWorld(x,y,radius=0){
+  return x>=radius&&y>=radius&&x<=WORLD.width-radius&&y<=WORLD.height-radius;
+}
