@@ -49,7 +49,7 @@ export function updateTraffic(car,dt,player,traffic=[]){
     const ahead=ox*fx+oy*fy,lateral=Math.abs(ox*fy-oy*fx),gap=Math.hypot(ox,oy);
     if(ahead>0&&ahead<230&&lateral<34){
       desiredSpeed=Math.min(desiredSpeed,Math.max(0,(ahead-72)*1.05));
-    }else if(gap<78&&ahead>-20){
+    }else if(gap<78&&ahead>-20&&lateral<40){
       // Yield near junctions and crossing traffic before the body meshes overlap.
       desiredSpeed=0;
     }
