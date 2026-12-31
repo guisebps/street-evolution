@@ -191,11 +191,11 @@ function makeBlocks(){
     }
     // Small local-street infill guarantees each district has a lived-in core.
     let count=out.filter(b=>b.district===d.name).length;
-    for(let iy=0;count<16&&iy<14;iy++)for(let ix=0;count<16&&ix<14;ix++){
+    for(let iy=0;count<24&&iy<18;iy++)for(let ix=0;count<24&&ix<18;ix++){
       const seed=ix*37+iy*53+d.id.length*19;
-      const w=industrial?560:390,h=industrial?540:360;
-      const x=d.x+420+ix*760+(seed%170)-85;
-      const y=d.y+420+iy*720+((seed*3)%150)-75;
+      const w=industrial?520:340,h=industrial?500:320;
+      const x=d.x+360+ix*570+(seed%150)-75;
+      const y=d.y+360+iy*540+((seed*3)%130)-65;
       const before=out.length;
       add(d,x,y,w,h,seed,"south",industrial);
       if(out.length>before)count++;
