@@ -1,4 +1,4 @@
-const CACHE="street-evolution-v11";
+const CACHE="street-evolution-v12";
 const FILES=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg"];
 
 self.addEventListener("install",event=>{
@@ -16,7 +16,7 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
   if(event.request.method!=="GET")return;
   const url=new URL(event.request.url);
-  const communityModel = url.hostname==="raw.githubusercontent.com" && url.pathname.startsWith("/kayquer/kit-cidade-lowpoly/");
+  const communityModel = (url.hostname==="raw.githubusercontent.com" && url.pathname.startsWith("/kayquer/kit-cidade-lowpoly/")) || (url.hostname==="grab3d.com" && url.pathname.startsWith("/dl/1990s-sedan/")) || (url.hostname==="mint.gg" && url.pathname.startsWith("/free-3d-models/download/low-poly-sedan.glb"));
   if(url.origin!==location.origin && !communityModel)return;
   event.respondWith(
     caches.match(event.request).then(cached=>cached || fetch(event.request)).then(response=>{
