@@ -8,9 +8,9 @@ const canvas=$("game"),ctx=canvas.getContext("2d"),mini=$("miniMap"),mctx=mini.g
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const MAP_SCALE_X=WORLD.width/9600,MAP_SCALE_Y=WORLD.height/8000;
 const scalePoint=([x,y])=>[x*MAP_SCALE_X,y*MAP_SCALE_Y];
-let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:2020*MAP_SCALE_X,y:1860*MAP_SCALE_Y},cameraZoom=1,cameraHeading=Math.PI/2;
+let width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),camera={x:2020*MAP_SCALE_X,y:960*MAP_SCALE_Y},cameraZoom=1,cameraHeading=Math.PI/2;
 const input={left:false,right:false,accelerate:false,brake:false,drift:false};
-const player={x:2020*MAP_SCALE_X,y:1860*MAP_SCALE_Y,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
+const player={x:2020*MAP_SCALE_X,y:960*MAP_SCALE_Y,angle:Math.PI/2,speed:0,vx:0,vy:0,yawRate:0,damage:0,driftScore:0};
 const traffic=createTraffic(32);
 const miniStaticCanvas=document.createElement("canvas");miniStaticCanvas.width=300;miniStaticCanvas.height=240;
 const miniStaticContext=miniStaticCanvas.getContext("2d");let miniStaticReady=false;
