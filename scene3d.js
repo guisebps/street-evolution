@@ -201,6 +201,47 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     }
   }
 
+  // Community street furniture: lamps on main corridors and benches inside parks.
+  const lampPositions = [];
+  for (const road of roads.vertical.filter(r => r.kind !== "street")) {
+    for (const z of [28, 82, 136, 190, 244]) {
+      const side = Math.floor(z / 54) % 2 ? 1 : -1;
+      lampPositions.push([v(road.x + side * (road.width / 2 + 34)), v(z * UNIT)]);
+    }
+  }
+  for (const road of roads.horizontal.filter(r => r.kind !== "street")) {
+    for (const x of [28, 82, 136, 190, 244]) {
+      const side = Math.floor(x / 54) % 2 ? 1 : -1;
+      lampPositions.push([v(x * UNIT), v(road.y + side * (road.width / 2 + 34))]);
+    }
+  }
+  loadAsset("mobiliario/poste_luz.glb").then(source => {
+    for (const [x,z] of lampPositions) {
+      const lamp = source.clone(true);
+      lamp.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(lamp);
+      const size = bounds.getSize(new THREE.Vector3());
+      const scale = 5.2 / Math.max(size.y, .01);
+      lamp.scale.setScalar(scale);
+      lamp.position.set(x, -bounds.min.y * scale, z);
+      lamp.traverse(node => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; } });
+      scene.add(lamp);
+    }
+  }).catch(() => {});
+  loadAsset("mobiliario/banco_praca.glb").then(source => {
+    for (const park of parks) {
+      for (const side of [-1,1]) {
+        const bench = source.clone(true);
+        const x = v(park.x + park.w * .5 + side * park.w * .22);
+        const z = v(park.y + park.h * .5);
+        bench.position.set(x, 0, z);
+        bench.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        bench.scale.setScalar(.85);
+        scene.add(bench);
+      }
+    }
+  }).catch(() => {});
+
   const playerCar = makeCar(0x9b303b, true); scene.add(playerCar);
   let playerCommunityModel = null;
   const playerModelUrls = [
