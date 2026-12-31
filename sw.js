@@ -16,9 +16,8 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
   if(event.request.method!=="GET")return;
   const url=new URL(event.request.url);
-  const communityAsset=url.origin==="https://models.vinish.dev" && url.pathname.endsWith(".glb");
   const threeRuntime=url.origin==="https://cdn.jsdelivr.net" && url.pathname.startsWith("/npm/three@0.180.0/");
-  if(url.origin!==location.origin&&!communityAsset&&!threeRuntime)return;
+  if(url.origin!==location.origin&&!threeRuntime)return;
   event.respondWith(
     fetch(event.request).then(response=>{
       if(response.ok){
