@@ -95,6 +95,13 @@ appendSplineRoad([
   {x:420,y:2530},{x:700,y:2780},{x:930,y:3180},{x:1370,y:3440},
   {x:1810,y:3290},{x:2250,y:3100}
 ],104,"scenic",6);
+appendSplineRoad([
+  {x:420,y:390},{x:620,y:180},{x:980,y:210},{x:1320,y:420},{x:1640,y:930}
+],96,"urban",6);
+appendSplineRoad([
+  {x:2250,y:1510},{x:2480,y:1660},{x:2680,y:1950},{x:2940,y:2110},
+  {x:3150,y:2350},{x:3600,y:2530}
+],108,"urban",6);
 const WORLD_SCALE_X = WORLD.width/4800;
 const WORLD_SCALE_Y = WORLD.height/4000;
 for (const d of districts) { d.x*=WORLD_SCALE_X; d.y*=WORLD_SCALE_Y; d.w*=WORLD_SCALE_X; d.h*=WORLD_SCALE_Y; }
