@@ -31,7 +31,7 @@ function buildRoads(){
   for(const r of connectorRoads)add(r.a,r.b,r.width);
   scene.add(group);
   const lines=new THREE.Group();
-  const dash=(a,b,w)=>{const dx=b.x-a.x,dz=b.y-a.y,len=Math.hypot(dx,dz);if(len<1)return;const nx=-dz/len,nz=dx/len;for(let t=0;t<len;t+=v(48)*UNIT){const end=Math.min(len,t+v(24)*UNIT);const p={x:a.x+dx*t/len,y:a.y+dz*t/len},q={x:a.x+dx*end/len,y:a.y+dz*end/len};const m=roadMesh(p,q,3,marking);if(m)lines.add(m);}};
+  const dash=(a,b,w)=>{const m=roadMesh(a,b,2.4,marking);if(m)lines.add(m);};
   for(const r of verticalRoads)dash({x:r.x,y:0},{x:r.x,y:WORLD.height},r.width);
   for(const r of horizontalRoads)dash({x:0,y:r.y},{x:WORLD.width,y:r.y},r.width);
   for(const r of connectorRoads)if(r.kind!=="motorway")dash(r.a,r.b,r.width);
