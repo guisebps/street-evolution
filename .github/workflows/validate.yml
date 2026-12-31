@@ -12,6 +12,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Install Chromium for mobile smoke tests
+        run: npx playwright install --with-deps chromium
       - name: Check JavaScript syntax
         run: |
           for file in main.js game.js world.js traffic.js driving.js vehicle3d.js; do
@@ -26,5 +31,14 @@ jobs:
           test -f icons/icon-192.svg
           test -f icons/icon-512.svg
           test -f tests/world.test.mjs
-      - name: Test world and NPC navigation graph
+      - name: Test world, traffic, driving and vehicle models
         run: npm run test:world
+      - name: Test mobile browser startup and controls
+        run: npm run test:e2e
+      - name: Upload mobile gameplay screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: street-evolution-mobile-smoke-test
+          path: artifacts/
+          if-no-files-found: ignore
