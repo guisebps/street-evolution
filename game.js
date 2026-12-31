@@ -15,7 +15,6 @@ function resize(){
  const r=full.getBoundingClientRect();if(r.width){full.width=r.width*dpr;full.height=r.height*dpr;fctx.setTransform(dpr,0,0,dpr,0,0);}
 }
 addEventListener("resize",resize);
-function say(message){$("toast").textContent=message;toastTimer=3;}
 function bindControls(){
  document.querySelectorAll("[data-control]").forEach(button=>{
   const key=button.dataset.control;
@@ -27,27 +26,6 @@ function bindControls(){
  const map={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"accelerate",w:"accelerate",ArrowDown:"brake",s:"brake",Shift:"drift"};
  addEventListener("keydown",e=>{if(map[e.key]){input[map[e.key]]=true;e.preventDefault()}});
  addEventListener("keyup",e=>{if(map[e.key])input[map[e.key]]=false});
-}
-function startRace(boss=false){
- mode=boss?"boss":"race";
- const points=boss?[[1010,390],[1640,390],[2250,930],[2940,1510],[1640,2110],[1010,1510]]:
- [[1010,930],[1640,930],[2250,1510],[1640,2110],[1010,2110],[420,1510]];
- race={boss,points,index:0};
- barriers=boss?[
-  {x:970,y:380,w:80,h:20},{x:2210,y:920,w:80,h:20},
-  {x:1630,y:2050,w:20,h:80},{x:420,y:1450,w:20,h:80}
- ]:[];
- $("raceHud").classList.add("visible");
- $("raceTitle").textContent=boss?"BOSS CIRCUIT":"CORRIDA NORMAL";
- $("raceButton").textContent="SAIR DA CORRIDA";
- $("checkpointText").textContent=`CHECKPOINT 1/${points.length}`;
- $("raceProgress").style.width="0%";
- $("modeLabel").textContent=boss?"EVENTO BOSS · CIRCUITO FECHADO":"RACE MODE · TRÂNSITO ATIVO";
- say(boss?"Evento de boss iniciado. Ruas selecionadas encerradas.":"Corrida iniciada. O trânsito normal continua ativo.");
-}
-function stopRace(){
- mode="free";race=null;barriers=[];$("raceHud").classList.remove("visible");
- $("raceButton").textContent="CORRIDA NORMAL";$("modeLabel").textContent="FREE ROAM · EXPLORAÇÃO LIVRE";say("Regressaste ao Free Roam.");
 }
 function pointInRect(x,y,b,pad=0){return x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.h+pad}
 function collision(x,y){
