@@ -143,34 +143,60 @@ function makeBlocks(){
   const out=[];
   const occupied=[];
   const overlaps=(x,y,w,h,r)=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y;
-  // Dense, human-scale urban parcels keep buildings close to the streets.
-  // Smaller footprints are tuned for readable facades at normal driving distance.
+  const add=(d,x,y,w,h,seed,frontage,industrial)=>{
+    if(x<d.x+100||y<d.y+100||x+w>d.x+d.w-100||y+h>d.y+d.h-100)return;
+    const rect={x,y,w,h};
+    if(verticalRoads.some(r=>x<r.x+r.width/2+70&&x+w>r.x-r.width/2-70))return;
+    if(horizontalRoads.some(r=>y<r.y+r.width/2+70&&y+h>r.y-r.width/2-70))return;
+    if(connectorRoads.some(r=>segmentTouchesRect(r.a,r.b,rect,r.width/2+55)))return;
+    if(parks.some(p=>overlaps(x,y,w,h,p)))return;
+    if(occupied.some(p=>overlaps(x,y,w,h,p)))return;
+    let type="house";
+    if(industrial)type="warehouse";
+    else if(d.id==="oldtown")type=seed%5===0?"tower":"shop";
+    else if(d.id==="retail"||d.id==="boulevard")type=seed%4===0?"tower":"shop";
+    out.push({id:`b${out.length}`,x,y,w,h,type,district:d.name,seed,frontage});
+    occupied.push(rect);
+  };
+  // Buildings are laid out as real roadside plots: short setbacks, continuous
+  // street frontage and entrances/windows facing the road instead of empty blocks.
   for(const d of districts){
     if(d.id==="hills")continue;
     const industrial=d.id==="industrial"||d.id==="industrialEast"||d.id==="harbor";
-    const stepX=industrial?1120:900;
-    const stepY=industrial?1040:850;
-    const cols=Math.max(1,Math.floor((d.w-110)/stepX));
-    const rows=Math.max(1,Math.floor((d.h-110)/stepY));
-    for(let ix=0;ix<cols;ix++)for(let iy=0;iy<rows;iy++){
-      const seed=out.length+ix*31+iy*17+d.id.length*13;
-      const jitterX=((seed*37)%181)-90,jitterY=((seed*53)%151)-75;
-      const x=d.x+500+ix*stepX+jitterX;
-      const y=d.y+420+iy*stepY+jitterY;
-      const w=industrial?520+((seed*19)%260):300+((seed*19)%210);
-      const h=industrial?460+((seed*29)%240):280+((seed*29)%190);
-      if(x+w>d.x+d.w-250||y+h>d.y+d.h-250)continue;
-      if(verticalRoads.some(r=>x<r.x+r.width/2+55&&x+w>r.x-r.width/2-55))continue;
-      if(horizontalRoads.some(r=>y<r.y+r.width/2+55&&y+h>r.y-r.width/2-55))continue;
-      if(connectorRoads.some(r=>segmentTouchesRect(r.a,r.b,{x,y,w,h},r.width/2+42)))continue;
-      if(parks.some(p=>overlaps(x,y,w,h,p)))continue;
-      if(occupied.some(p=>overlaps(x,y,w,h,p)))continue;
-      let type="house";
-      if(industrial)type="warehouse";
-      else if(d.id==="oldtown")type=seed%5===0?"tower":"shop";
-      else if(d.id==="retail"||d.id==="boulevard")type=seed%4===0?"tower":"shop";
-      out.push({id:`b${out.length}`,x,y,w,h,type,district:d.name,seed});
-      occupied.push({x,y,w,h});
+    const depth=industrial?760:620;
+    const length=industrial?980:820;
+    for(const road of verticalRoads){
+      if(road.x<d.x-100||road.x>d.x+d.w+100)continue;
+      const from=Math.max(d.y+180,0),to=Math.min(d.y+d.h-180,WORLD.height);
+      for(let y=from+260;y<to-length;y+=industrial?1550:1280){
+        const seed=Math.floor(road.x+y+d.id.length*31);
+        const h=length+((seed%5)*55);
+        const w=depth+((seed%4)*45);
+        add(d,road.x-road.width/2-150-w,y,w,h,seed,"east",industrial);
+        add(d,road.x+road.width/2+150,y,w,h,seed+7,"west",industrial);
+      }
+    }
+    for(const road of horizontalRoads){
+      if(road.y<d.y-100||road.y>d.y+d.h+100)continue;
+      const from=Math.max(d.x+180,0),to=Math.min(d.x+d.w-180,WORLD.width);
+      for(let x=from+260;x<to-length;x+=industrial?1550:1280){
+        const seed=Math.floor(x+road.y+d.id.length*47);
+        const w=length+((seed%5)*55);
+        const h=depth+((seed%4)*45);
+        add(d,x,road.y-road.width/2-150-h,w,h,seed,"south",industrial);
+        add(d,x,road.y+road.width/2+150,w,h,seed+11,"north",industrial);
+      }
+    }
+    // Small local-street infill guarantees each district has a lived-in core.
+    let count=out.filter(b=>b.district===d.name).length;
+    for(let iy=0;count<10&&iy<12;iy++)for(let ix=0;count<10&&ix<12;ix++){
+      const seed=ix*37+iy*53+d.id.length*19;
+      const w=industrial?650:470,h=industrial?620:430;
+      const x=d.x+420+ix*920+(seed%170)-85;
+      const y=d.y+420+iy*880+((seed*3)%150)-75;
+      const before=out.length;
+      add(d,x,y,w,h,seed,"south",industrial);
+      if(out.length>before)count++;
     }
   }
   return out;
