@@ -1,6 +1,23 @@
 name: Build Android APK
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'style.css'
+      - 'main.js'
+      - 'game.js'
+      - 'world.js'
+      - 'traffic.js'
+      - 'driving.js'
+      - 'vehicle3d.js'
+      - 'city3d.js'
+      - 'manifest.webmanifest'
+      - 'icons/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/build-android.yml'
   push:
     branches: [main]
     paths:
@@ -12,6 +29,7 @@ on:
       - 'traffic.js'
       - 'driving.js'
       - 'vehicle3d.js'
+      - 'city3d.js'
       - 'manifest.webmanifest'
       - 'icons/**'
       - 'package.json'
