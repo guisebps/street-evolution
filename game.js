@@ -164,8 +164,13 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
   c.strokeStyle="#c9c1a8";c.lineWidth=3;c.setLineDash([]);
   c.beginPath();c.moveTo(r.a.x+nx*(r.width/2-8),r.a.y+ny*(r.width/2-8));c.lineTo(r.b.x+nx*(r.width/2-8),r.b.y+ny*(r.width/2-8));c.stroke();
   c.beginPath();c.moveTo(r.a.x-nx*(r.width/2-8),r.a.y-ny*(r.width/2-8));c.lineTo(r.b.x-nx*(r.width/2-8),r.b.y-ny*(r.width/2-8));c.stroke();
-  c.strokeStyle="#c6bda3";c.lineWidth=3;c.setLineDash([26,23]);
+  c.strokeStyle=r.kind==="motorway"?"#f0d98a":"#c6bda3";c.lineWidth=r.kind==="motorway"?5:3;c.setLineDash([26,23]);
   c.beginPath();c.moveTo(r.a.x,r.a.y);c.lineTo(r.b.x,r.b.y);c.stroke();c.setLineDash([]);
+  if(r.kind==="motorway")for(const lane of [-.22,.22]){
+   c.strokeStyle="#e5dfc7";c.lineWidth=2;c.setLineDash([20,28]);
+   c.beginPath();c.moveTo(r.a.x+nx*r.width*lane,r.a.y+ny*r.width*lane);c.lineTo(r.b.x+nx*r.width*lane,r.b.y+ny*r.width*lane);c.stroke();
+  }
+  c.setLineDash([]);
  }
  c.restore();
  // Crosswalks at every junction.
@@ -242,7 +247,12 @@ function roadStrip(a,b,roadWidth,kind){
   projectedQuad(quad(half),"#30383b");
   projectedQuad([{x:ax+nx*(half-7),y:ay+ny*(half-7)},{x:bx+nx*(half-7),y:by+ny*(half-7)},{x:bx+nx*(half-11),y:by+ny*(half-11)},{x:ax+nx*(half-11),y:ay+ny*(half-11)}],"#c5bda5");
   projectedQuad([{x:ax-nx*(half-7),y:ay-ny*(half-7)},{x:bx-nx*(half-7),y:by-ny*(half-7)},{x:bx-nx*(half-11),y:by-ny*(half-11)},{x:ax-nx*(half-11),y:ay-ny*(half-11)}],"#c5bda5");
-  if(i%2===0)projectedQuad([{x:ax+nx*1.5,y:ay+ny*1.5},{x:bx+nx*1.5,y:by+ny*1.5},{x:bx-nx*1.5,y:by-ny*1.5},{x:ax-nx*1.5,y:ay-ny*1.5}],"#c9bd91");
+  if(kind==="motorway"){
+   for(const lane of [-.22,.22])if(i%2===0){
+    const offset=roadWidth*lane;
+    projectedQuad([{x:ax+nx*offset-1.5,y:ay+ny*offset-1.5},{x:bx+nx*offset-1.5,y:by+ny*offset-1.5},{x:bx+nx*offset+1.5,y:by+ny*offset+1.5},{x:ax+nx*offset+1.5,y:ay+ny*offset+1.5}],"#e6dfc5");
+   }
+  }else if(i%2===0)projectedQuad([{x:ax+nx*1.5,y:ay+ny*1.5},{x:bx+nx*1.5,y:by+ny*1.5},{x:bx-nx*1.5,y:by-ny*1.5},{x:ax-nx*1.5,y:ay-ny*1.5}],"#c9bd91");
  }
 }
 function drawPerspectiveVehicle(car){
