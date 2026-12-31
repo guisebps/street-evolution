@@ -39,6 +39,12 @@ jobs:
         run: |
           mkdir -p assets/vehicles
           curl --fail --location --retry 3 https://models.vinish.dev/low-poly-cars/sedan-01.glb -o assets/vehicles/sedan-01.glb
+          mkdir -p assets/city
+          curl --fail --location --retry 3 https://models.vinish.dev/city-kit/apartment-block-01.glb -o assets/city/apartment-block-01.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/city-kit/apartment-block-02.glb -o assets/city/apartment-block-02.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/city-kit/street-light.glb -o assets/city/street-light.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/city-kit/traffic-signal.glb -o assets/city/traffic-signal.glb
+          curl --fail --location --retry 3 https://models.vinish.dev/city-kit/fire-hydrant.glb -o assets/city/fire-hydrant.glb
       - name: Build web assets
         run: npm run build:web
       - name: Add Android platform
