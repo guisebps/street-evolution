@@ -163,28 +163,30 @@ function makeBlocks(){
   for(const d of districts){
     if(d.id==="hills")continue;
     const industrial=d.id==="industrial"||d.id==="industrialEast"||d.id==="harbor";
-    const depth=industrial?700:560;
-    const length=industrial?850:640;
+    const depth=industrial?760:660;
+    const length=industrial?680:540;
+    const frontageGap=92;
+    const frontageStep=industrial?820:610;
     for(const road of verticalRoads){
       if(road.x<d.x-100||road.x>d.x+d.w+100)continue;
-      const from=Math.max(d.y+180,0),to=Math.min(d.y+d.h-180,WORLD.height);
-      for(let y=from+260;y<to-length;y+=industrial?980:760){
+      const from=Math.max(d.y+150,0),to=Math.min(d.y+d.h-150,WORLD.height);
+      for(let y=from+180;y<to-length;y+=frontageStep){
         const seed=Math.floor(road.x+y+d.id.length*31);
-        const h=length+((seed%5)*55);
-        const w=depth+((seed%4)*45);
-        add(d,road.x-road.width/2-150-w,y,w,h,seed,"east",industrial);
-        add(d,road.x+road.width/2+150,y,w,h,seed+7,"west",industrial);
+        const h=length+((seed%5)*28);
+        const w=depth+((seed%4)*34);
+        add(d,road.x-road.width/2-frontageGap-w,y,w,h,seed,"east",industrial);
+        add(d,road.x+road.width/2+frontageGap,y,w,h,seed+7,"west",industrial);
       }
     }
     for(const road of horizontalRoads){
       if(road.y<d.y-100||road.y>d.y+d.h+100)continue;
-      const from=Math.max(d.x+180,0),to=Math.min(d.x+d.w-180,WORLD.width);
-      for(let x=from+260;x<to-length;x+=industrial?980:760){
+      const from=Math.max(d.x+150,0),to=Math.min(d.x+d.w-150,WORLD.width);
+      for(let x=from+180;x<to-length;x+=frontageStep){
         const seed=Math.floor(x+road.y+d.id.length*47);
-        const w=length+((seed%5)*55);
-        const h=depth+((seed%4)*45);
-        add(d,x,road.y-road.width/2-150-h,w,h,seed,"south",industrial);
-        add(d,x,road.y+road.width/2+150,w,h,seed+11,"north",industrial);
+        const w=length+((seed%5)*28);
+        const h=depth+((seed%4)*34);
+        add(d,x,road.y-road.width/2-frontageGap-h,w,h,seed,"south",industrial);
+        add(d,x,road.y+road.width/2+frontageGap,w,h,seed+11,"north",industrial);
       }
     }
     // Small local-street infill guarantees each district has a lived-in core.
