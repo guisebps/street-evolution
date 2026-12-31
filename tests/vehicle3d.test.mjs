@@ -37,3 +37,10 @@ test("front and rear roof glazing remains visible from the chase camera",()=>{
  assert.ok(glass.length>=6);
  assert.ok(glass.some(part=>part.v.every(point=>point[2]>29)));
 });
+
+test("vehicle mesh includes bonnet, door shut-lines and grille detailing",()=>{
+ const mesh=buildVehicleMesh("corolla","#9b303b");
+ const details=mesh.faces.filter(part=>part.layer==="details");
+ assert.ok(details.length>=24);
+ assert.ok(details.some(part=>part.c==="#11191d"));
+});
