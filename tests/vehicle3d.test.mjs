@@ -21,3 +21,12 @@ test("NPC vehicle profiles provide visibly different body proportions",()=>{
 test("unknown vehicle profile safely falls back to a sedan mesh",()=>{
  assert.equal(buildVehicleMesh("unknown").type,"sedan");
 });
+
+test("vehicle meshes expose separate glass, details and visible wheel layers",()=>{
+ const mesh=buildVehicleMesh("corolla","#9b303b");
+ const layers=new Set(mesh.faces.map(part=>part.layer));
+ assert.ok(layers.has("glass"));
+ assert.ok(layers.has("details"));
+ assert.ok(layers.has("wheel"));
+ assert.ok(mesh.faces.filter(part=>part.layer==="wheel").length>=48);
+});
