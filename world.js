@@ -126,8 +126,7 @@ export const parks = [
   {x:3850,y:1750,w:260,h:320,name:"Parque das Colinas"},
   {x:1850,y:3300,w:330,h:220,name:"Jardim do Sul"}
 ];
-for (c
-onst p of parks) { p.x*=WORLD_SCALE_X; p.y*=WORLD_SCALE_Y; p.w*=WORLD_SCALE_X; p.h*=WORLD_SCALE_Y; }
+for (const p of parks) { p.x*=WORLD_SCALE_X; p.y*=WORLD_SCALE_Y; p.w*=WORLD_SCALE_X; p.h*=WORLD_SCALE_Y; }
 
 export function districtAt(x,y){
   return districts.find(d=>x>=d.x&&x<=d.x+d.w&&y>=d.y&&y<=d.y+d.h)?.name || "PERIFERIA";
