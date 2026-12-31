@@ -202,8 +202,111 @@ function drawCity(c,offsetX,offsetY,scale=1,includePlayer=true,includeCars=true)
  if(includePlayer)drawVehicle(c,player.x,player.y,player.angle,"#bd4147",true,steeringInput,player.damage);
  c.restore();
 }
+function perspectiveProject(x,y,z=0){
+ const forwardX=Math.cos(player.angle),forwardY=Math.sin(player.angle);
+ const rightX=-forwardY,rightY=forwardX;
+ const cameraX=player.x-forwardX*112,cameraY=player.y-forwardY*112;
+ const dx=x-cameraX,dy=y-cameraY;
+ const depth=dx*forwardX+dy*forwardY;
+ const lateral=dx*rightX+dy*rightY;
+ if(depth<24||depth>2600||Math.abs(lateral)>1900)return null;
+ const focal=Math.max(width*.88,420),horizon=height*.365,denom=depth+54;
+ return {x:width*.5+lateral*focal/denom,y:horizon+(118-z)*focal/denom,depth};
+}
+function projectedQuad(points,fill,stroke=null,lineWidth=1){
+ const p=points.map(v=>perspectiveProject(v.x,v.y,v.z||0));
+ if(p.some(v=>!v))return null;
+ ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);ctx.closePath();
+ if(fill){ctx.fillStyle=fill;ctx.fill();}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke();}
+ return p;
+}
+function roadStrip(a,b,roadWidth,kind){
+ const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<1)return;
+ const nx=-dy/len,ny=dx/len,steps=Math.max(1,Math.ceil(len/105));
+ for(let i=steps-1;i>=0;i--){
+  const t0=i/steps,t1=(i+1)/steps;
+  const ax=a.x+dx*t0,ay=a.y+dy*t0,bx=a.x+dx*t1,by=a.y+dy*t1;
+  const half=roadWidth*.5,outer=half+10;
+  const quad=(w)=>[
+   {x:ax+nx*w,y:ay+ny*w},{x:bx+nx*w,y:by+ny*w},
+   {x:bx-nx*w,y:by-ny*w},{x:ax-nx*w,y:ay-ny*w}
+  ];
+  projectedQuad(quad(outer),"#9a9585");
+  projectedQuad(quad(half),"#30383b");
+  projectedQuad([{x:ax+nx*(half-7),y:ay+ny*(half-7)},{x:bx+nx*(half-7),y:by+ny*(half-7)},{x:bx+nx*(half-11),y:by+ny*(half-11)},{x:ax+nx*(half-11),y:ay+ny*(half-11)}],"#c5bda5");
+  projectedQuad([{x:ax-nx*(half-7),y:ay-ny*(half-7)},{x:bx-nx*(half-7),y:by-ny*(half-7)},{x:bx-nx*(half-11),y:by-ny*(half-11)},{x:ax-nx*(half-11),y:ay-ny*(half-11)}],"#c5bda5");
+  if(i%2===0)projectedQuad([{x:ax+nx*1.5,y:ay+ny*1.5},{x:bx+nx*1.5,y:by+ny*1.5},{x:bx-nx*1.5,y:by-ny*1.5},{x:ax-nx*1.5,y:ay-ny*1.5}],"#c9bd91");
+ }
+}
+function drawPerspectiveVehicle(car,playerCar=false){
+ const p=perspectiveProject(car.x,car.y,0);if(!p)return;
+ const scale=clamp(210/(p.depth+75),.075,1.65),w=(playerCar?42:31)*scale,h=(playerCar?70:48)*scale;
+ if(p.y<height*.34||p.y>height*1.25)return;
+ ctx.save();ctx.translate(p.x,p.y);
+ if(playerCar){
+  ctx.rotate(clamp(steeringInput*.12+player.yawRate*.08,-.24,.24));
+  ctx.fillStyle="#080d11";ctx.beginPath();ctx.moveTo(-w*.62,-h*.48);ctx.lineTo(w*.62,-h*.48);ctx.lineTo(w*.52,h*.5);ctx.lineTo(-w*.52,h*.5);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#bd4147";ctx.beginPath();ctx.moveTo(-w*.52,-h*.48);ctx.lineTo(w*.52,-h*.48);ctx.lineTo(w*.47,h*.43);ctx.lineTo(-w*.47,h*.43);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#182e38";ctx.beginPath();ctx.moveTo(-w*.38,-h*.22);ctx.lineTo(w*.38,-h*.22);ctx.lineTo(w*.28,h*.12);ctx.lineTo(-w*.28,h*.12);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#ff443c";ctx.fillRect(-w*.43,h*.32,w*.22,h*.08);ctx.fillRect(w*.21,h*.32,w*.22,h*.08);
+  ctx.fillStyle="#11191d";ctx.fillRect(-w*.67,-h*.25,w*.14,h*.34);ctx.fillRect(w*.53,-h*.25,w*.14,h*.34);
+ }else{
+  ctx.rotate(-(car.angle-player.angle));
+  ctx.fillStyle="#090e12";ctx.fillRect(-w*.5,-h*.5,w,h);
+  ctx.fillStyle=car.color||"#638a9a";ctx.fillRect(-w*.43,-h*.44,w*.86,h*.88);
+  ctx.fillStyle="#1a3039";ctx.fillRect(-w*.32,-h*.12,w*.64,h*.32);
+  ctx.fillStyle="#e85d52";ctx.fillRect(-w*.4,h*.34,w*.18,h*.1);ctx.fillRect(w*.22,h*.34,w*.18,h*.1);
+ }
+ ctx.restore();
+}
+function renderPerspective(){
+ const sky=ctx.createLinearGradient(0,0,0,height*.55);sky.addColorStop(0,"#7c9aab");sky.addColorStop(.68,"#c0bba4");sky.addColorStop(1,"#65715f");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
+ const horizon=height*.365;
+ ctx.fillStyle="#405b43";ctx.fillRect(0,horizon,width,height-horizon);
+ // Distant skyline gives the road a visible vanishing point.
+ ctx.fillStyle="#52645d";
+ for(let i=0;i<18;i++){const x=i*width/17-20,hh=18+(i*37%55);ctx.fillRect(x,horizon-hh,width/22,hh);}
+ // Ground blocks and buildings are projected into the same chase-camera space.
+ const visibleBuildings=[];
+ for(const b of buildings){
+  const center=perspectiveProject(b.x+b.w/2,b.y+b.h/2);
+  if(center&&center.depth<1700&&Math.abs(center.x-width/2)<width*.95)visibleBuildings.push({b,depth:center.depth});
+ }
+ visibleBuildings.sort((a,b)=>b.depth-a.depth);
+ for(const item of visibleBuildings){
+  const b=item.b,base=[{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}];
+  const height3d=b.type==="tower"?125:b.type==="warehouse"?72:88;
+  const bottom=base.map(v=>({...v,z:0})),top=base.map(v=>({...v,z:height3d}));
+  const tint=b.type==="warehouse"?"#77766d":b.type==="tower"?"#607175":b.type==="shop"?"#9a795d":"#74806d";
+  const bp=bottom.map(v=>perspectiveProject(v.x,v.y,v.z)),tp=top.map(v=>perspectiveProject(v.x,v.y,v.z));
+  if(bp.every(Boolean)&&tp.every(Boolean)){
+   ctx.beginPath();ctx.moveTo(bp[0].x,bp[0].y);ctx.lineTo(bp[1].x,bp[1].y);ctx.lineTo(tp[1].x,tp[1].y);ctx.lineTo(tp[0].x,tp[0].y);ctx.closePath();ctx.fillStyle="#253033";ctx.fill();
+   ctx.beginPath();ctx.moveTo(bp[1].x,bp[1].y);ctx.lineTo(bp[2].x,bp[2].y);ctx.lineTo(tp[2].x,tp[2].y);ctx.lineTo(tp[1].x,tp[1].y);ctx.closePath();ctx.fillStyle="#303c3d";ctx.fill();
+   ctx.beginPath();for(let i=0;i<4;i++){const p=tp[i];if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}ctx.closePath();ctx.fillStyle=tint;ctx.fill();
+  }
+ }
+ for(const r of verticalRoads)roadStrip({x:r.x,y:0},{x:r.x,y:WORLD.height},r.width,r.kind);
+ for(const r of horizontalRoads)roadStrip({x:0,y:r.y},{x:WORLD.width,y:r.y},r.width,r.kind);
+ for(const r of connectorRoads)roadStrip(r.a,r.b,r.width,r.kind);
+ // Event barriers are drawn as projected warning boards across their closed street.
+ for(const b of barriers)projectedQuad([{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}],"#d94e42","#f4d9a0",3);
+ for(const car of traffic)drawPerspectiveVehicle(car,false);
+ // The player's bonnet stays anchored low in frame while the world flows beneath it.
+ const playerScreen={x:width*.5,y:height*.81};
+ ctx.save();ctx.translate(playerScreen.x,playerScreen.y);ctx.rotate(clamp(steeringInput*.1+player.yawRate*.06,-.2,.2));
+ ctx.fillStyle="#090d11";ctx.beginPath();ctx.moveTo(-width*.105,25);ctx.lineTo(-width*.085,-height*.095);ctx.quadraticCurveTo(0,-height*.14,width*.085,-height*.095);ctx.lineTo(width*.105,25);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#bd4147";ctx.beginPath();ctx.moveTo(-width*.092,20);ctx.lineTo(-width*.074,-height*.09);ctx.quadraticCurveTo(0,-height*.125,width*.074,-height*.09);ctx.lineTo(width*.092,20);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#182e38";ctx.beginPath();ctx.moveTo(-width*.061,-height*.087);ctx.lineTo(width*.061,-height*.087);ctx.lineTo(width*.075,-height*.015);ctx.lineTo(-width*.075,-height*.015);ctx.closePath();ctx.fill();
+ ctx.fillStyle=input.brake?"#ff3e36":"#9d3b39";ctx.fillRect(-width*.09,8,width*.035,7);ctx.fillRect(width*.055,8,width*.035,7);
+ ctx.restore();
+ // Subtle road-side vignette focuses attention on the vanishing point.
+ const vignette=ctx.createLinearGradient(0,0,width,0);vignette.addColorStop(0,"#0a111b88");vignette.addColorStop(.2,"#0a111b00");vignette.addColorStop(.8,"#0a111b00");vignette.addColorStop(1,"#0a111b88");
+ ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
+}
 function render(){
- ctx.clearRect(0,0,width,height);ctx.save();ctx.translate(width/2,height/2);ctx.scale(cameraZoom,cameraZoom);ctx.translate(-camera.x,-camera.y);drawCity(ctx,0,0,1,true,true);ctx.restore();
+ ctx.clearRect(0,0,width,height);renderPerspective();
  mctx.clearRect(0,0,300,240);drawCity(mctx,0,0,.0833,false,true);
  // Player marker points in the direction of travel; a frame shows the camera area.
  mctx.save();mctx.translate(player.x*.0833,player.y*.0833);mctx.rotate(player.angle);
