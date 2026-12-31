@@ -1,5 +1,5 @@
 // Street Evolution — definição de mundo e geometria da cidade.
-export const WORLD = { width: 9600, height: 8000 };
+export const WORLD = { width: 50000, height: 50000 };
 
 export const districts = [
   { id:"oldtown", name:"CENTRO ANTIGO", x:0, y:0, w:1180, h:980, color:"#34484b" },
@@ -9,7 +9,7 @@ export const districts = [
   { id:"boulevard", name:"AVENIDAS CENTRAIS", x:1150, y:1000, w:1050, h:650, color:"#34494b" },
   { id:"harbor", name:"PERIFERIA LESTE", x:2800, y:1000, w:800, h:450, color:"#35433d" },
   { id:"outskirts", name:"ESTRADA NACIONAL", x:3600, y:0, w:1200, h:1550, color:"#4a5148" },
-  { id:"hills", name:"ZONA DAS COLINAS", x:3600, y:1550, w:1200, h:1250, color:"#3a5142" },
+  { id:"hills", name:"SERRA DA EVOLUÇÃO", x:3600, y:1550, w:1200, h:2450, color:"#344b3b" },
   { id:"south", name:"SUBÚRBIOS DO SUL", x:1550, y:2800, w:2050, h:1200, color:"#39483d" },
   { id:"industrialEast", name:"PORTO INDUSTRIAL", x:3600, y:2800, w:1200, h:1200, color:"#4b463d" }
 ];
@@ -65,14 +65,34 @@ export const connectorRoads = [
   {a:{x:4000,y:900},b:{x:4200,y:930},width:104,kind:"ramp"},
   {a:{x:4140,y:1320},b:{x:4200,y:1510},width:104,kind:"ramp"},
   {a:{x:4320,y:2580},b:{x:4200,y:2530},width:104,kind:"ramp"}
+  // Mountain pass: a long switchback road with irregular hairpins and elevation changes.
+  {a:{x:4200,y:1510},b:{x:4450,y:1640},width:92,kind:"mountain"},
+  {a:{x:4450,y:1640},b:{x:4050,y:1790},width:92,kind:"mountain"},
+  {a:{x:4050,y:1790},b:{x:4520,y:1950},width:92,kind:"mountain"},
+  {a:{x:4520,y:1950},b:{x:4100,y:2130},width:92,kind:"mountain"},
+  {a:{x:4100,y:2130},b:{x:4580,y:2320},width:92,kind:"mountain"},
+  {a:{x:4580,y:2320},b:{x:4140,y:2500},width:92,kind:"mountain"},
+  {a:{x:4140,y:2500},b:{x:4630,y:2690},width:92,kind:"mountain"},
+  {a:{x:4630,y:2690},b:{x:4200,y:2870},width:92,kind:"mountain"},
+  {a:{x:4200,y:2870},b:{x:4680,y:3060},width:92,kind:"mountain"},
+  {a:{x:4680,y:3060},b:{x:4260,y:3260},width:92,kind:"mountain"},
+  {a:{x:4260,y:3260},b:{x:4600,y:3480},width:92,kind:"mountain"},
+  {a:{x:4600,y:3480},b:{x:4380,y:3780},width:92,kind:"mountain"},
+  // An organic southern bypass replaces another pair of rigid grid-like links.
+  {a:{x:420,y:2530},b:{x:700,y:2780},width:104,kind:"scenic"},
+  {a:{x:700,y:2780},b:{x:930,y:3180},width:104,kind:"scenic"},
+  {a:{x:930,y:3180},b:{x:1370,y:3440},width:104,kind:"scenic"},
+  {a:{x:1370,y:3440},b:{x:1810,y:3290},width:104,kind:"scenic"},
+  {a:{x:1810,y:3290},b:{x:2250,y:3100},width:104,kind:"scenic"}
 ];
-const WORLD_SCALE = 2;
-for (const d of districts) { d.x*=WORLD_SCALE; d.y*=WORLD_SCALE; d.w*=WORLD_SCALE; d.h*=WORLD_SCALE; }
-for (const r of verticalRoads) r.x*=WORLD_SCALE;
-for (const r of horizontalRoads) r.y*=WORLD_SCALE;
+const WORLD_SCALE_X = WORLD.width/4800;
+const WORLD_SCALE_Y = WORLD.height/4000;
+for (const d of districts) { d.x*=WORLD_SCALE_X; d.y*=WORLD_SCALE_Y; d.w*=WORLD_SCALE_X; d.h*=WORLD_SCALE_Y; }
+for (const r of verticalRoads) r.x*=WORLD_SCALE_X;
+for (const r of horizontalRoads) r.y*=WORLD_SCALE_Y;
 for (const r of connectorRoads) {
-  r.a.x*=WORLD_SCALE; r.a.y*=WORLD_SCALE;
-  r.b.x*=WORLD_SCALE; r.b.y*=WORLD_SCALE;
+  r.a.x*=WORLD_SCALE_X; r.a.y*=WORLD_SCALE_Y;
+  r.b.x*=WORLD_SCALE_X; r.b.y*=WORLD_SCALE_Y;
 }
 function segmentTouchesRect(a,b,r,pad=0){
   const left=r.x-pad,right=r.x+r.w+pad,top=r.y-pad,bottom=r.y+r.h+pad;
@@ -96,7 +116,7 @@ export const parks = [
   {x:3850,y:1750,w:260,h:320,name:"Parque das Colinas"},
   {x:1850,y:3300,w:330,h:220,name:"Jardim do Sul"}
 ];
-for (const p of parks) { p.x*=WORLD_SCALE; p.y*=WORLD_SCALE; p.w*=WORLD_SCALE; p.h*=WORLD_SCALE; }
+for (const p of parks) { p.x*=WORLD_SCALE_X; p.y*=WORLD_SCALE_Y; p.w*=WORLD_SCALE_X; p.h*=WORLD_SCALE_Y; }
 
 export function districtAt(x,y){
   return districts.find(d=>x>=d.x&&x<=d.x+d.w&&y>=d.y&&y<=d.y+d.h)?.name || "PERIFERIA";
