@@ -31,7 +31,7 @@ jobs:
           test -f city3d.js
           test -f webgl3d.js
           test -f scene3d.js
-          grep -q '"./scene3d.js"' sw.js
+          grep -q '"./app.js"' sw.js
           grep -q '"./city3d.js"' sw.js
           test -f icons/icon-192.svg
           test -f icons/icon-512.svg
