@@ -7,13 +7,13 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const approach=(value,target,amount)=>value<target?Math.min(target,value+amount):Math.max(target,value-amount);
 
 export const VEHICLE_TUNING=Object.freeze({
-  acceleration:30,             // 3.0 m/s², measured at the wheels
-  reverseAcceleration:12,      // 1.2 m/s²
-  serviceBrakeDeceleration:72,// 7.2 m/s²
-  coastDeceleration:2.2,       // rolling + drivetrain resistance
+  acceleration:12,             // 1.2 m/s², deliberately progressive
+  reverseAcceleration:6,       // 0.6 m/s²
+  serviceBrakeDeceleration:48,// 4.8 m/s²
+  coastDeceleration:1.4,       // rolling + drivetrain resistance
   reverseCoastDeceleration:3.0,
-  topSpeed:220/0.36,           // 220 km/h in world units/s
-  reverseTopSpeed:28/0.36      // 28 km/h
+  topSpeed:180/0.36,           // 180 km/h in world units/s
+  reverseTopSpeed:22/0.36      // 22 km/h
 });
 
 export function speedKmh(worldUnitsPerSecond){
@@ -30,9 +30,11 @@ export function updateVehicleMotion(player,input,dt){
     if(player.speed<0)player.speed=Math.min(0,player.speed+tune.serviceBrakeDeceleration*.58*dt);
     else player.speed=Math.min(tune.topSpeed,player.speed+tune.acceleration*dt);
   }else if(player.speed>0){
-    player.speed=Math.max(0,player.speed-tune.coastDeceleration*dt);
+    const aerodynamicDrag=player.speed*player.speed*0.000018;
+    player.speed=Math.max(0,player.speed-(tune.coastDeceleration+aerodynamicDrag)*dt);
   }else if(player.speed<0){
-    player.speed=Math.min(0,player.speed+tune.reverseCoastDeceleration*dt);
+    const aerodynamicDrag=player.speed*player.speed*0.000018;
+    player.speed=Math.min(0,player.speed+(tune.reverseCoastDeceleration+aerodynamicDrag)*dt);
   }
 
   const drifting=Boolean(input.drift&&steer!==0&&player.speed>42);
