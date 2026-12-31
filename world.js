@@ -65,26 +65,36 @@ export const connectorRoads = [
   {a:{x:4000,y:900},b:{x:4200,y:930},width:104,kind:"ramp"},
   {a:{x:4140,y:1320},b:{x:4200,y:1510},width:104,kind:"ramp"},
   {a:{x:4320,y:2580},b:{x:4200,y:2530},width:104,kind:"ramp"}
-  // Mountain pass: a long switchback road with irregular hairpins and elevation changes.
-  {a:{x:4200,y:1510},b:{x:4450,y:1640},width:92,kind:"mountain"},
-  {a:{x:4450,y:1640},b:{x:4050,y:1790},width:92,kind:"mountain"},
-  {a:{x:4050,y:1790},b:{x:4520,y:1950},width:92,kind:"mountain"},
-  {a:{x:4520,y:1950},b:{x:4100,y:2130},width:92,kind:"mountain"},
-  {a:{x:4100,y:2130},b:{x:4580,y:2320},width:92,kind:"mountain"},
-  {a:{x:4580,y:2320},b:{x:4140,y:2500},width:92,kind:"mountain"},
-  {a:{x:4140,y:2500},b:{x:4630,y:2690},width:92,kind:"mountain"},
-  {a:{x:4630,y:2690},b:{x:4200,y:2870},width:92,kind:"mountain"},
-  {a:{x:4200,y:2870},b:{x:4680,y:3060},width:92,kind:"mountain"},
-  {a:{x:4680,y:3060},b:{x:4260,y:3260},width:92,kind:"mountain"},
-  {a:{x:4260,y:3260},b:{x:4600,y:3480},width:92,kind:"mountain"},
-  {a:{x:4600,y:3480},b:{x:4380,y:3780},width:92,kind:"mountain"},
-  // An organic southern bypass replaces another pair of rigid grid-like links.
-  {a:{x:420,y:2530},b:{x:700,y:2780},width:104,kind:"scenic"},
-  {a:{x:700,y:2780},b:{x:930,y:3180},width:104,kind:"scenic"},
-  {a:{x:930,y:3180},b:{x:1370,y:3440},width:104,kind:"scenic"},
-  {a:{x:1370,y:3440},b:{x:1810,y:3290},width:104,kind:"scenic"},
-  {a:{x:1810,y:3290},b:{x:2250,y:3100},width:104,kind:"scenic"}
+
 ];
+// Sample smooth Catmull-Rom centre-lines into connected navigation segments.
+function appendSplineRoad(points,width,kind,steps=7){
+  const point=(i)=>points[Math.max(0,Math.min(points.length-1,i))];
+  const sample=[];
+  sample.push({...points[0]});
+  for(let i=0;i<points.length-1;i++){
+    const p0=point(i-1),p1=point(i),p2=point(i+1),p3=point(i+2);
+    for(let j=1;j<=steps;j++){
+      const t=j/steps,t2=t*t,t3=t2*t;
+      const x=.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3);
+      const y=.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3);
+      sample.push({x,y});
+    }
+  }
+  for(let i=1;i<sample.length;i++){
+    const a=sample[i-1],b=sample[i];
+    connectorRoads.push({a,b,width,kind});
+  }
+}
+appendSplineRoad([
+  {x:4200,y:1510},{x:4450,y:1640},{x:4050,y:1790},{x:4520,y:1950},
+  {x:4100,y:2130},{x:4580,y:2320},{x:4140,y:2500},{x:4630,y:2690},
+  {x:4200,y:2870},{x:4680,y:3060},{x:4260,y:3260},{x:4600,y:3480},{x:4380,y:3780}
+],92,"mountain",7);
+appendSplineRoad([
+  {x:420,y:2530},{x:700,y:2780},{x:930,y:3180},{x:1370,y:3440},
+  {x:1810,y:3290},{x:2250,y:3100}
+],104,"scenic",6);
 const WORLD_SCALE_X = WORLD.width/4800;
 const WORLD_SCALE_Y = WORLD.height/4000;
 for (const d of districts) { d.x*=WORLD_SCALE_X; d.y*=WORLD_SCALE_Y; d.w*=WORLD_SCALE_X; d.h*=WORLD_SCALE_Y; }
@@ -116,7 +126,8 @@ export const parks = [
   {x:3850,y:1750,w:260,h:320,name:"Parque das Colinas"},
   {x:1850,y:3300,w:330,h:220,name:"Jardim do Sul"}
 ];
-for (const p of parks) { p.x*=WORLD_SCALE_X; p.y*=WORLD_SCALE_Y; p.w*=WORLD_SCALE_X; p.h*=WORLD_SCALE_Y; }
+for (c
+onst p of parks) { p.x*=WORLD_SCALE_X; p.y*=WORLD_SCALE_Y; p.w*=WORLD_SCALE_X; p.h*=WORLD_SCALE_Y; }
 
 export function districtAt(x,y){
   return districts.find(d=>x>=d.x&&x<=d.x+d.w&&y>=d.y&&y<=d.y+d.h)?.name || "PERIFERIA";
@@ -137,6 +148,7 @@ function makeBlocks(){
       const cellW=(right-left)/cols,cellH=(bottom-top)/rows;
       const x=left+cx*cellW+17,y=top+cy*cellH+17,w=cellW-34,h=cellH-34;
       const district=districtAt(x,y);
+      if(district==="SERRA DA EVOLUÇÃO")continue;
       let type="house";
       if(district.includes("INDUSTRIAL"))type="warehouse";
       else if(district.includes("CENTRO"))type=(out.length%3===0?"tower":"shop");
