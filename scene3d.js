@@ -85,7 +85,7 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
   for (const r of roads.connectors) addRoad(r.a, r.b, r.width, r.kind === "motorway");
 
   const windowMaterial = new THREE.MeshStandardMaterial({ color: 0x9bb7b8, emissive: 0x263e43, emissiveIntensity: .16, metalness: .25, roughness: .28 });
-  const windowGeometry = new THREE.BoxGeometry(.12, .17, .025);
+  const windowGeometry = new THREE.BoxGeometry(.22, .29, .035);
   const windows = [];
   const communityBuildings = [];
   const assetLoader = new GLTFLoader();
@@ -112,11 +112,41 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
       const choices = b.type === "warehouse" ? ["industrial/galpao.glb","industrial/fabrica.glb","industrial/oficina.glb"] : b.type === "tower" ? ["residencial/predio_alto.glb","residencial/predio_apartamentos.glb","comercial/escritorio.glb"] : b.type === "shop" ? ["comercial/loja_esquina.glb","comercial/mercado.glb","comercial/restaurante.glb"] : ["residencial/casa_simples.glb","residencial/casa_media.glb","residencial/casa_sobrado.glb"];
       communityBuildings.push({ path: choices[Math.abs(b.seed) % choices.length], x, z, w, d, h, fallback: [body, roof, trim] });
     }
+    // Street-facing architecture: stronger floor bands, corner pilasters and
+    // shopfront glazing make the blocks read as buildings rather than plain boxes.
+    if (!useCommunityModel) {
+      const facadeZ = z + d + .055;
+      const pilasterMat = new THREE.MeshStandardMaterial({ color: b.type === "shop" ? 0xddd0b6 : 0x536064, roughness: .78 });
+      for (const side of [-1, 1]) {
+        const pilaster = new THREE.Mesh(new THREE.BoxGeometry(.13, h, .12), pilasterMat);
+        pilaster.position.set(x + (side < 0 ? .12 : w - .12), h / 2, facadeZ);
+        scene.add(pilaster);
+      }
+      for (let floor = 1; floor < tall; floor++) {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(w * .94, .075, .11), new THREE.MeshStandardMaterial({ color: 0x4c5858, roughness: .85 }));
+        band.position.set(x + w / 2, floor * h / tall, facadeZ + .015);
+        scene.add(band);
+      }
+      if (b.type === "shop") {
+        const storefront = new THREE.Mesh(new THREE.BoxGeometry(w * .72, 1.55, .045),
+          new THREE.MeshStandardMaterial({ color: 0x397184, metalness: .12, roughness: .28 }));
+        storefront.position.set(x + w / 2, .95, facadeZ + .04);
+        scene.add(storefront);
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(w * .82, .34, .12),
+          new THREE.MeshStandardMaterial({ color: [0xd18a43,0x3e7770,0x9b5146][Math.abs(b.seed)%3], roughness: .62 }));
+        sign.position.set(x + w / 2, 1.95, facadeZ + .08);
+        scene.add(sign);
+        const canopy = new THREE.Mesh(new THREE.BoxGeometry(w * .88, .12, .72),
+          new THREE.MeshStandardMaterial({ color: 0xd5a45f, roughness: .72 }));
+        canopy.position.set(x + w / 2, 2.12, facadeZ + .38);
+        scene.add(canopy);
+      }
+    }
     if (b.type !== "warehouse" && !useCommunityModel) {
-      const cols = Math.max(2, Math.min(7, Math.floor(w / 1.25)));
-      for (let row = 1; row < tall; row++) for (let col = 0; col < cols; col++) {
+      const cols = Math.max(2, Math.min(8, Math.floor(w / .95)));
+      for (let row = 1; row <= tall; row++) for (let col = 0; col < cols; col++) {
         const wx = x + (col + 1) * w / (cols + 1);
-        const wy = row * h / tall;
+        const wy = Math.min(h - .48, row * h / (tall + 1));
         // Place glazing on the actual outer faces of the building footprint.
         windows.push([wx, wy, z + d + .025, 0]);
         windows.push([wx, wy, z - .025, 0]);
@@ -268,9 +298,9 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     });
     for(let i=traffic.length;i<trafficCars.length;i++)trafficCars[i].visible=false;
     const fx=Math.cos(heading),fz=Math.sin(heading);
-    const desired = new THREE.Vector3(px-fx*8, 4.3, pz-fz*8);
-    camera.position.lerp(desired,.18);
-    camera.lookAt(px+fx*5,1.1,pz+fz*5);
+    const desired = new THREE.Vector3(px-fx*10.5, 5.0, pz-fz*10.5);
+    camera.position.lerp(desired,.14);
+    camera.lookAt(px+fx*5.8,1.15,pz+fz*5.8);
     renderer.render(scene,camera);
   }
   return { update, dispose(){ window.removeEventListener("resize",resize);renderer.dispose(); } };
