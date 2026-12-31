@@ -163,3 +163,12 @@ test("initial player spawn is on a clear downtown road",()=>{
   assert.equal(onRoad(x,y),true);
   assert.equal(buildingAt(x,y,18),undefined);
 });
+
+test("downtown spawn has nearby visible building fronts",()=>{
+  const x=2020*(WORLD.width/9600),y=960*(WORLD.height/8000);
+  const nearby=buildings.some(b=>
+    b.x+b.w>x-1500&&b.x<x+1500&&
+    b.y+b.h>y+250&&b.y<y+2600
+  );
+  assert.equal(nearby,true,"the initial road should have buildings within the chase-camera view");
+});
