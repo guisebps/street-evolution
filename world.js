@@ -11,7 +11,7 @@ export const districts = [
   { id:"outskirts", name:"ESTRADA NACIONAL", x:3600, y:0, w:1200, h:1550, color:"#4a5148" },
   { id:"hills", name:"SERRA DA EVOLUÇÃO", x:3600, y:1550, w:1200, h:2450, color:"#344b3b" },
   { id:"south", name:"SUBÚRBIOS DO SUL", x:1550, y:2800, w:2050, h:1200, color:"#39483d" },
-  { id:"industrialEast", name:"PORTO INDUSTRIAL", x:3600, y:2800, w:1200, h:1200, color:"#4b463d" }
+  { id:"industrialEast", name:"PORTO INDUSTRIAL", x:0, y:2800, w:1550, h:1200, color:"#4b463d" }
 ];
 
 export const verticalRoads = [
