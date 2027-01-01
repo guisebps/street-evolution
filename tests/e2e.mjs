@@ -4,7 +4,7 @@ import {readFile,mkdir} from "node:fs/promises";
 import {extname,join,normalize} from "node:path";
 import {chromium} from "playwright";
 
-const root=process.cwd();
+const root=join(process.cwd(),"dist");
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".webmanifest":"application/manifest+json"};
 const server=createServer(async(req,res)=>{
   try{
@@ -19,22 +19,24 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
 let browser;
 try{
-  browser=await chromium.launch({headless:true});
+  browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
-  await page.goto("http://127.0.0.1:4173/",{waitUntil:"networkidle"});
+  await page.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>document.querySelector("#game")?.width>0&&document.querySelector("#game")?.height>0);
   test.equal(await page.title(),"Street Evolution");
   test.equal(await page.locator(".control").count(),5);
+  test.equal(await page.locator("#world3d").count(),1,"Three.js world canvas should be present");
+  await page.waitForFunction(()=>document.querySelector("#world3d")?.width>0&&document.querySelector("#world3d")?.height>0);
   test.equal(await page.locator("#speed").innerText(),"0");
   await page.locator("#mapButton").tap();
   test.equal(await page.locator("#mapOverlay").evaluate(el=>el.classList.contains("open")),true);
   await page.locator("#closeMap").tap();
-  await page.locator('[data-control="accelerate"]').dispatchEvent("pointerdown",{pointerId:1,pointerType:"touch",isPrimary:true});
-  await page.waitForTimeout(650);
-  await page.locator('[data-control="accelerate"]').dispatchEvent("pointerup",{pointerId:1,pointerType:"touch",isPrimary:true});
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(2400);
+  await page.keyboard.up("ArrowUp");
   test.ok(Number(await page.locator("#speed").innerText())>0,"accelerator should increase displayed speed");
   test.deepEqual(errors,[],"browser should not report JavaScript errors");
   await mkdir("artifacts",{recursive:true});

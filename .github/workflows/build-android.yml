@@ -2,7 +2,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, feature/three-dimensional-rendering]
+    branches: [main, feature/three-dimensional-rendering, feature/real-3d-world]
     paths:
       - 'index.html'
       - 'style.css'
@@ -14,6 +14,7 @@ on:
       - 'vehicle3d.js'
       - 'city3d.js'
       - 'webgl3d.js'
+      - 'scene3d.js'
       - 'manifest.webmanifest'
       - 'icons/**'
       - 'package.json'

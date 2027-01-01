@@ -1,8 +1,7 @@
 import {WORLD,districts,districtAt,verticalRoads,horizontalRoads,connectorRoads,buildings,parks,circleIntersectsRect,isWithinWorld} from "./world.js";
 import {createTraffic,updateTraffic} from "./traffic.js";
 import {updateVehicleMotion,speedKmh} from "./driving.js";
-import {drawVehicleMesh} from "./vehicle3d.js";
-import {drawWebGLVehicle} from "./webgl3d.js";
+import {createStreetScene} from "./scene3d.js";
 import {drawRooftopDetails} from "./city3d.js";
 
 const $=id=>document.getElementById(id);
@@ -17,6 +16,8 @@ const traffic=createTraffic(32);
 const miniStaticCanvas=document.createElement("canvas");miniStaticCanvas.width=300;miniStaticCanvas.height=240;
 const miniStaticContext=miniStaticCanvas.getContext("2d");let miniStaticReady=false;
 let race=null,mode="free",barriers=[],toastTimer=0,steeringInput=0;
+const sceneCanvas=document.createElement("canvas");sceneCanvas.id="world3d";sceneCanvas.setAttribute("aria-hidden","true");canvas.parentNode.insertBefore(sceneCanvas,canvas);
+const world3d=createStreetScene({canvas:sceneCanvas,world:WORLD,roads:{vertical:verticalRoads,horizontal:horizontalRoads,connectors:connectorRoads},buildings,parks});
 function resize(){
  dpr=Math.min(devicePixelRatio||1,2);width=innerWidth;height=innerHeight;
  canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -358,91 +359,8 @@ function drawStreetFurniture(){
  }
 }
 function renderPerspective(){
- const sky=ctx.createLinearGradient(0,0,0,height*.55);sky.addColorStop(0,"#7c9aab");sky.addColorStop(.68,"#c0bba4");sky.addColorStop(1,"#65715f");
- ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
- const horizon=height*.365;
- ctx.fillStyle="#405b43";ctx.fillRect(0,horizon,width,height-horizon);
- // Three layered terrain ridges create an actual depth silhouette at the horizon.
- const ridge=(base,amp,phase,color)=>{
-  ctx.beginPath();ctx.moveTo(0,horizon+base);
-  for(let x=0;x<=width+12;x+=12){
-   const y=horizon+base-amp*(.48+.28*Math.sin(x*.009+phase)+.16*Math.sin(x*.021+phase*1.7)+.08*Math.cos(x*.037));
-   ctx.lineTo(x,y);
-  }
-  ctx.lineTo(width,horizon+base+height*.18);ctx.lineTo(0,horizon+base+height*.18);ctx.closePath();
-  ctx.fillStyle=color;ctx.fill();
- };
- const mountainView=districtAt(player.x,player.y)==="SERRA DA EVOLUÇÃO";
- ridge(-8,mountainView?210:112,1.1,"#52675d");
- ridge(20,mountainView?160:82,2.4,"#68745c");
- ridge(58,mountainView?108:54,.3,"#7d805e");
- // Distant buildings remain in front of the terrain layers.
- ctx.fillStyle="#45544e";
- for(let i=0;i<22;i++){const x=i*width/21-18,hh=14+(i*29%58);ctx.fillRect(x,horizon-hh+20,width/28,hh);}
- // Ground blocks and buildings are projected into the same chase-camera space.
- const visibleBuildings=[];
- for(const b of buildings){
-  const center=perspectiveProject(b.x+b.w/2,b.y+b.h/2);
-  if(center&&center.depth<1700&&Math.abs(center.x-width/2)<width*.95)visibleBuildings.push({b,depth:center.depth});
- }
- visibleBuildings.sort((a,b)=>b.depth-a.depth);
- for(const item of visibleBuildings){
-  const b=item.b,base=[{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}];
-  const heightBase=b.type==="tower"?205:b.type==="warehouse"?112:b.type==="shop"?148:120;
-  const height3d=heightBase+((b.seed||0)%5)*9;
-  const bottom=base.map(v=>({...v,z:0})),top=base.map(v=>({...v,z:height3d}));
-  const palettes=b.type==="warehouse"?["#77766d","#817c70","#6f7770"]:b.type==="tower"?["#607175","#6b7880","#66766d"]:b.type==="shop"?["#9a795d","#a17d68","#8e876c"]:["#74806d","#7c806f","#6e8279"];
-  const tint=palettes[Math.abs(b.seed||0)%palettes.length];
-  const bp=bottom.map(v=>perspectiveProject(v.x,v.y,v.z)),tp=top.map(v=>perspectiveProject(v.x,v.y,v.z));
-  if(bp.every(Boolean)&&tp.every(Boolean)){
-   ctx.beginPath();ctx.moveTo(bp[0].x,bp[0].y);ctx.lineTo(bp[1].x,bp[1].y);ctx.lineTo(tp[1].x,tp[1].y);ctx.lineTo(tp[0].x,tp[0].y);ctx.closePath();ctx.fillStyle="#253033";ctx.fill();
-   ctx.beginPath();ctx.moveTo(bp[1].x,bp[1].y);ctx.lineTo(bp[2].x,bp[2].y);ctx.lineTo(tp[2].x,tp[2].y);ctx.lineTo(tp[1].x,tp[1].y);ctx.closePath();ctx.fillStyle="#303c3d";ctx.fill();
-   ctx.beginPath();for(let i=0;i<4;i++){const p=tp[i];if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}ctx.closePath();ctx.fillStyle=tint;ctx.fill();
-   // Repeated facade windows give the city readable architectural scale.
-   const rows=b.type==="warehouse"?2:Math.max(3,Math.min(6,Math.floor(height3d/25)));
-   const cols=b.type==="warehouse"?5:Math.max(2,Math.min(5,Math.floor(b.w/48)));
-   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-    const u=(col+1)/(cols+1),v=(row+1)/(rows+1);
-    const x0=b.x+b.w*u-b.w/(cols+1)*.19,x1=b.x+b.w*u+b.w/(cols+1)*.19;
-    const z0=height3d*v-height3d/(rows+1)*.2,z1=height3d*v+height3d/(rows+1)*.2;
-    const front=[{x:x0,y:b.y,z:z0},{x:x1,y:b.y,z:z0},{x:x1,y:b.y,z:z1},{x:x0,y:b.y,z:z1}];
-    projectedQuad(front,b.type==="warehouse"?"#34464a":"#a8c0bb","#26383a",.7);
-    for(const sideX of [b.x,b.x+b.w]){
-     const side=[{x:sideX,y:b.y+b.h*u-b.h/(cols+1)*.19,z:z0},{x:sideX,y:b.y+b.h*u+b.h/(cols+1)*.19,z:z0},{x:sideX,y:b.y+b.h*u+b.h/(cols+1)*.19,z:z1},{x:sideX,y:b.y+b.h*u-b.h/(cols+1)*.19,z:z1}];
-     projectedQuad(side,b.type==="warehouse"?"#34464a":"#91aaa8","#26383a",.7);
-    }
-   }
-   // Rooftop parapet and a small sign break up otherwise flat building tops.
-   const roofEdge=bottom.map(v=>({...v,z:height3d+3}));
-   projectedQuad(roofEdge,"#59645e","#d1c5a366",1.2);
-   drawRooftopDetails(ctx,b,projectedQuad);
-   if(b.type==="shop"&&b.w>130){
-    const signX=b.x+b.w*.5,signY=b.y+b.h*.08;
-    projectedQuad([{x:signX-22,y:signY,z:height3d*.72},{x:signX+22,y:signY,z:height3d*.72},{x:signX+22,y:signY,z:height3d*.9},{x:signX-22,y:signY,z:height3d*.9}],"#c18a56","#473d32",1);
-   }
-  }
- }
- for(const r of verticalRoads)roadStrip({x:r.x,y:0},{x:r.x,y:WORLD.height},r.width,r.kind);
- for(const r of horizontalRoads)roadStrip({x:0,y:r.y},{x:WORLD.width,y:r.y},r.width,r.kind);
- for(const r of connectorRoads)roadStrip(r.a,r.b,r.width,r.kind);
- drawStreetFurniture();
- // Parks and trees add scale and recognizable landmarks beside the road network.
- for(const park of parks)drawProjectedPark(park);
- // Event barriers are drawn as projected warning boards across their closed street.
- for(const b of barriers)projectedQuad([{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}],"#d94e42","#f4d9a0",3);
- const visibleTraffic=traffic.map(car=>({car,projection:perspectiveProject(car.x,car.y,0)})).filter(item=>item.projection).sort((a,b)=>b.projection.depth-a.projection.depth);
- for(const item of visibleTraffic)drawPerspectiveVehicle(item.car,false);
- // Full player vehicle mesh: a 1998 Corolla XLi-inspired sedan.
- const playerScreen={x:width*.5,y:height*.815};
- const playerScale=Math.min(width*.0055,height*.008,2.0);
- const playerAngle=clamp(steeringInput*.10+player.yawRate*.06,-.2,.2);
- const playerOptions={type:"corolla",steering:steeringInput,brake:input.brake,perspective:.0018};
- if(!drawWebGLVehicle(ctx,{modelType:"corolla",color:"#9b303b"},playerScreen,playerScale,playerAngle,playerOptions)){
-  drawVehicleMesh(ctx,{modelType:"corolla",color:"#9b303b"},playerScreen,playerScale,playerAngle,playerOptions);
- }
- // Subtle road-side vignette focuses attention on the vanishing point.
- const vignette=ctx.createLinearGradient(0,0,width,0);vignette.addColorStop(0,"#0a111b88");vignette.addColorStop(.2,"#0a111b00");vignette.addColorStop(.8,"#0a111b00");vignette.addColorStop(1,"#0a111b88");
- ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
+  ctx.clearRect(0,0,width,height);
+  world3d.update(player,traffic,steeringInput,input.brake);
 }
 function render(){
  ctx.clearRect(0,0,width,height);renderPerspective();

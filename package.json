@@ -5,16 +5,18 @@
   "type": "module",
   "description": "Street Evolution mobile racing game",
   "scripts": {
-    "build:web": "rm -rf dist && mkdir -p dist/icons && cp index.html style.css main.js game.js world.js traffic.js driving.js vehicle3d.js city3d.js webgl3d.js manifest.webmanifest sw.js dist/ && cp icons/*.svg dist/icons/",
+    "build:web": "rm -rf dist && mkdir -p dist/icons && npx esbuild main.js --bundle --format=esm --outfile=dist/app.js && cp index.html style.css manifest.webmanifest sw.js dist/ && cp icons/*.svg dist/icons/",
     "test:world": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.2.1",
-    "@capacitor/core": "9.2.1"
+    "@capacitor/core": "9.2.1",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.1",
+    "esbuild": "0.25.10",
     "playwright": "^1.58.2"
   }
 }

@@ -26,8 +26,8 @@ export const VEHICLE_PROFILES=Object.freeze({
     coastDeceleration:.18,
     reverseCoastDeceleration:.25,
     reverseTopSpeedKmh:28,
-    steeringYawRate:.92,
-    driftYawRate:1.18
+    steeringYawRate:.82,
+    driftYawRate:1.08
   })
 });
 export const DEFAULT_VEHICLE_PROFILE=VEHICLE_PROFILES.corolla1998_16_manual;
@@ -69,12 +69,14 @@ export function updateVehicleMotion(player,input,dt,profile=DEFAULT_VEHICLE_PROF
     player.speed=Math.min(0,player.speed+profile.reverseCoastDeceleration*WORLD_UNITS_PER_METRE*dt);
   }
 
-  const drifting=Boolean(input.drift&&steer!==0&&player.speed>42);
-  const speedFactor=clamp((Math.abs(player.speed)-8)/110,0,1);
+  const drifting=Boolean(input.drift&&steer!==0&&Math.abs(player.speed)>75);
+  // Steering authority builds progressively with road speed instead of reaching
+  // its maximum at ordinary city speeds; this keeps high-speed lanes controllable.
+  const speedFactor=clamp((Math.abs(player.speed)-10)/190,0,1);
   const direction=player.speed<0?-1:1;
   const maxYawRate=drifting?profile.driftYawRate:profile.steeringYawRate;
   const targetYawRate=steer*direction*maxYawRate*speedFactor;
-  const yawResponse=drifting?3.2:5.2;
+  const yawResponse=drifting?2.55:4.6;
   player.yawRate=Number.isFinite(player.yawRate)?player.yawRate:0;
   player.yawRate+=(targetYawRate-player.yawRate)*Math.min(1,yawResponse*dt);
   if(!steer||speedFactor===0)player.yawRate*=Math.exp(-dt*2.4);
@@ -83,9 +85,11 @@ export function updateVehicleMotion(player,input,dt,profile=DEFAULT_VEHICLE_PROF
   const fx=Math.cos(player.angle),fy=Math.sin(player.angle);
   let forwardSpeed=player.vx*fx+player.vy*fy;
   let lateralSpeed=-player.vx*fy+player.vy*fx;
-  const forwardGrip=drifting?3.2:5.8;
-  const lateralGrip=drifting?1.35:4.8;
-  const lateralTarget=drifting?steer*Math.min(90,Math.abs(player.speed)*.28):0;
+  const forwardGrip=drifting?2.65:6.4;
+  // Normal tyres quickly settle lateral slip; handbrake drift deliberately
+  // releases rear grip and lets the car carry a controlled slide.
+  const lateralGrip=drifting?1.05:6.8;
+  const lateralTarget=drifting?steer*Math.min(105,Math.abs(player.speed)*.34):0;
   forwardSpeed+=(player.speed-forwardSpeed)*Math.min(1,forwardGrip*dt);
   lateralSpeed+=(lateralTarget-lateralSpeed)*Math.min(1,lateralGrip*dt);
   player.vx=fx*forwardSpeed-fy*lateralSpeed;

@@ -24,7 +24,7 @@ function prism(x0,x1,y0,y1,z0,z1,color){
  return out;
 }
 function wheel(x,y){
- const out=[],outer=7.6,inner=4.5,x0=x-3.1,x1=x+3.1,z=9;
+ const out=[],outer=5.8,inner=3.5,x0=x-2.5,x1=x+2.5,z=8;
  const point=(xx,r,t)=>[xx,y+Math.cos(t)*r,z+Math.sin(t)*r];
  for(let i=0;i<12;i++){
   const a=i*Math.PI/6,b=(i+1)*Math.PI/6;
@@ -91,7 +91,7 @@ export function buildVehicleMesh(type="sedan",color="#638a9a"){
   // Lower side skirt creates a visible sill between the wheels.
   faces.push(face([[s*p.width*.49,-p.length*.2,5],[s*p.width*.49,p.length*.2,5],[s*p.width*.49,p.length*.2,8],[s*p.width*.49,-p.length*.2,8]],shade(color,.58),"details"));
  }
- for(const x of [-p.width*.5-1,p.width*.5+1])for(const y of [-p.length*.31,p.length*.31])faces.push(...wheel(x,y));
+ for(const x of [-p.width*.46,p.width*.46])for(const y of [-p.length*.31,p.length*.31])faces.push(...wheel(x,y));
  // Sculpted bonnet and boot highlights, body shut-lines and proper front fascia.
  const half=p.width*.34,front=-p.length*.34,rear=p.length*.34;
  faces.push(face([[-half,front,16],[half,front,16],[half*.82,-p.length*.49,15],[-half*.82,-p.length*.49,15]],shade(color,1.12),"details"));
