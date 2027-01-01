@@ -309,9 +309,9 @@ export function createStreetScene({ canvas, world, roads, buildings, parks }) {
     });
     for(let i=traffic.length;i<trafficCars.length;i++)trafficCars[i].visible=false;
     const fx=Math.cos(heading),fz=Math.sin(heading);
-    const desired = new THREE.Vector3(px-fx*8, 3.0, pz-fz*8);
-    camera.position.lerp(desired,.12);
-    camera.lookAt(px+fx*3.8,.55,pz+fz*3.8);
+    const desired = new THREE.Vector3(px-fx*12.5, 4.1, pz-fz*12.5);
+    camera.position.lerp(desired,.11);
+    camera.lookAt(px+fx*5.8,.65,pz+fz*5.8);
     renderer.render(scene,camera);
   }
   return { update, dispose(){ window.removeEventListener("resize",resize);renderer.dispose(); } };
